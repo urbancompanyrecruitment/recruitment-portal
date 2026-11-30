@@ -1,7 +1,17 @@
-import { AdminReservation, Aggregator, Reservation } from '@/domain/interface';
+import { AdminReservation, Aggregator, Reservation, StartDateDecision } from '@/domain/interface';
 import { API_PATH } from './constant';
 import { request } from './http';
-import { AvailableCandidate, BackendAdminLock, BackendLock, BackendLockedPartner, PlacementInput, ReservedCandidate } from './interface';
+import {
+  AvailableCandidate,
+  BackendAdminLock,
+  BackendLock,
+  BackendLockedPartner,
+  CandidateChangeResult,
+  CandidateUpdateImportResult,
+  CandidateUpdateRow,
+  PlacementInput,
+  ReservedCandidate,
+} from './interface';
 
 const toEpoch = (value: string | undefined): number | undefined => (value ? Date.parse(value) : undefined);
 
@@ -18,6 +28,7 @@ export const toReservation = (lock: BackendLock): Reservation => ({
   employerName: lock.employerName,
   aggregatorId: lock.aggregatorId,
   startDate: lock.startDate,
+  requestedStartDate: lock.requestedStartDate,
   placementRecordedAt: toEpoch(lock.placementRecordedAt),
 });
 
@@ -53,3 +64,19 @@ export const savePlacement = async (candidateId: string, input: PlacementInput):
 
 export const releaseReservation = async (candidateId: string): Promise<Reservation> =>
   toReservation(await request<BackendLock>(API_PATH.release(candidateId), { method: 'POST' }));
+
+export const changeStartDate = (candidateId: string, startDate: string): Promise<CandidateChangeResult> =>
+  request<CandidateChangeResult>(API_PATH.startDate(candidateId), { method: 'PUT', body: { startDate } });
+
+export const changeHub = (candidateId: string, hubName: string): Promise<CandidateChangeResult> =>
+  request<CandidateChangeResult>(API_PATH.hub(candidateId), { method: 'PUT', body: { hubName } });
+
+export const decideStartDateRequest = async (
+  candidateId: string,
+  decision: StartDateDecision,
+  requestedStartDate: string,
+): Promise<Reservation> =>
+  toReservation(await request<BackendLock>(API_PATH.startDateRequest(candidateId), { method: 'POST', body: { decision, requestedStartDate } }));
+
+export const importCandidateUpdates = (rows: CandidateUpdateRow[], fileName: string): Promise<CandidateUpdateImportResult> =>
+  request<CandidateUpdateImportResult>(API_PATH.candidateUpdates, { method: 'POST', body: { fileName, rows } });

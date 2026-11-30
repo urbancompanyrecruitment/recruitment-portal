@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { API_ERROR, QUERY_KEY } from '@/api/constant';
 import { LOCK_NO_EXPIRY_LABEL, PARTNER_STATE_TAG, TERMS } from '@/domain/constant';
+import { formatDate } from '@/domain/format';
 import { PartnerState, RecruiterStatus, UserRole } from '@/domain/interface';
 import { Sessions } from '@/shared/auth/interface';
 import { CHANGE_PASSWORD } from '@/shared/components/constant';
@@ -34,8 +35,11 @@ import {
   ACCOUNT_STATUS_COPY,
   ACCOUNT_STATUS_SIGN_OUT,
   MY_CANDIDATES,
+  CANDIDATE_UPDATE_OUTCOME_LABEL,
+  CANDIDATE_UPDATES,
+  CANDIDATE_UPDATES_GUIDE,
   NO_EXPIRY_LOCK,
-  PLACEMENT_FINAL_NOTE,
+  ORIENTATION,
   PLACEMENT_FORM,
   PROFILE_FILTER,
   RECRUITER_HOME,
@@ -504,7 +508,7 @@ describe('Recruiter portal', () => {
     expect(requestsTo(fetchMock, 'POST', `/recruiter/partners/${THANDAR.id}/placement`)).toHaveLength(0);
 
     await chooseAggregator(AGGREGATORS[0].name);
-    await userEvent.type(screen.getByLabelText('Planned joining / start date'), '10 Jan 2030{enter}');
+    await userEvent.type(screen.getByLabelText(ORIENTATION.dateLabel), '10 Jan 2030{enter}');
     await userEvent.click(screen.getByRole('button', { name: /Save placement/ }));
 
     expect((await screen.findAllByText(RECRUITER_MESSAGE.placementSaved)).length).toBeGreaterThan(0);
@@ -603,14 +607,119 @@ describe('Recruiter portal', () => {
     expect(within(card).getByText(REGISTERED_PARTNERS.note)).toBeInTheDocument();
   });
 
-  it('shows a saved placement read-only', async () => {
-    stubApi([...BASE_STUBS, { path: `/recruiter/partners/${ANA.id}`, body: { lock: PLACED_LOCK, partner: ANA } }]);
+  it('lets the recruiter change the orientation date and the hub of a placed candidate', async () => {
+    const fetchMock = stubApi([
+      ...BASE_STUBS,
+      { path: `/recruiter/partners/${ANA.id}`, body: { lock: PLACED_LOCK, partner: ANA } },
+      { method: 'PUT', path: `/recruiter/partners/${ANA.id}/start-date`, body: { outcome: 'updated' } },
+      { method: 'PUT', path: `/recruiter/partners/${ANA.id}/hub`, body: { outcome: 'updated' } },
+    ]);
     renderPortal(`/recruiter/candidates/${ANA.id}`, { recruiter: RECRUITER_A_SESSION });
 
     expect(await screen.findByText('HomeCare Collective')).toBeInTheDocument();
-    expect(screen.getByText(PLACEMENT_FINAL_NOTE)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /placement/i })).not.toBeInTheDocument();
+    expect(screen.getByText(ORIENTATION.editNote)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Save placement/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Release lock' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: ORIENTATION.changeDateLabel }));
+    const dateInput = screen.getByLabelText(ORIENTATION.dateLabel);
+    await userEvent.clear(dateInput);
+    await userEvent.type(dateInput, '12 Jan 2030{enter}');
+    await waitFor(() => expect(requestsTo(fetchMock, 'PUT', `/recruiter/partners/${ANA.id}/start-date`)[0]).toEqual({ startDate: '2030-01-12' }));
+
+    await userEvent.click(await screen.findByRole('button', { name: ORIENTATION.changeHubLabel }));
+    await userEvent.clear(screen.getByLabelText(ORIENTATION.hubLabel));
+    await userEvent.type(screen.getByLabelText(ORIENTATION.hubLabel), 'Jurong West, Block 5');
+    await userEvent.click(screen.getByRole('button', { name: ORIENTATION.save }));
+    await waitFor(() => expect(requestsTo(fetchMock, 'PUT', `/recruiter/partners/${ANA.id}/hub`)[0]).toEqual({ hubName: 'Jurong West, Block 5' }));
+  }, 20000);
+
+  it('shows the candidate date request and sends the date the recruiter saw when accepting', async () => {
+    const requested = { ...PLACED_LOCK, requestedStartDate: '2030-02-01' };
+    const fetchMock = stubApi([
+      ...BASE_STUBS,
+      { path: `/recruiter/partners/${ANA.id}`, body: { lock: requested, partner: ANA } },
+      { method: 'POST', path: `/recruiter/partners/${ANA.id}/start-date-request`, body: { ...PLACED_LOCK, startDate: '2030-02-01' } },
+    ]);
+    renderPortal(`/recruiter/candidates/${ANA.id}`, { recruiter: RECRUITER_A_SESSION });
+
+    expect(await screen.findByText(ORIENTATION.requestTitle(formatDate('2030-02-01')))).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: ORIENTATION.accept }));
+    await waitFor(() =>
+      expect(requestsTo(fetchMock, 'POST', `/recruiter/partners/${ANA.id}/start-date-request`)[0]).toEqual({
+        decision: 'accept',
+        requestedStartDate: '2030-02-01',
+      }),
+    );
+  });
+
+  it('keeps a joined candidate read-only', async () => {
+    stubApi([...BASE_STUBS, { path: `/recruiter/partners/${ANA.id}`, body: { lock: PLACED_LOCK, partner: { ...ANA, state: PartnerState.Joined, hubName: 'Bedok' } } }]);
+    renderPortal(`/recruiter/candidates/${ANA.id}`, { recruiter: RECRUITER_A_SESSION });
+
+    expect(await screen.findByText(ORIENTATION.joinedNote)).toBeInTheDocument();
+    expect(screen.getByText('Bedok')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: ORIENTATION.changeDateLabel })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: ORIENTATION.changeHubLabel })).not.toBeInTheDocument();
+  });
+
+  it('marks open date requests and shows the hub in my candidates', async () => {
+    stubApi([
+      ...BASE_STUBS.filter(stub => stub.path !== '/recruiter/locks'),
+      {
+        path: '/recruiter/locks',
+        body: [
+          { lock: ACTIVE_LOCK, partner: withoutContactDetails(THANDAR) },
+          { lock: { ...PLACED_LOCK, requestedStartDate: '2030-02-01' }, partner: { ...withoutContactDetails(ANA), hubName: 'Tampines' } },
+        ],
+      },
+    ]);
+    renderPortal('/recruiter/my-candidates', { recruiter: RECRUITER_A_SESSION });
+
+    const row = (await screen.findByText(ANA.name)).closest('tr') as HTMLElement;
+    expect(within(row).getByText(ORIENTATION.changeRequested)).toBeInTheDocument();
+    expect(within(row).getByText('Tampines')).toBeInTheDocument();
+  });
+
+  it('downloads the recruiter candidates file and uploads it back, listing changes and rows not applied', async () => {
+    const fetchMock = stubApi([
+      ...BASE_STUBS,
+      {
+        method: 'POST',
+        path: '/recruiter/candidate-updates',
+        body: {
+          fileName: 'my-candidates.csv',
+          counts: { rows: 3, updated: 1, unchanged: 1, errors: 1 },
+          rows: [
+            { rowNumber: 1, candidateId: ANA.id, orientationDate: '1/2/2030', hubName: 'Tampines, East', outcome: 'updated', previousOrientationDate: '2030-01-10', newOrientationDate: '2030-02-01' },
+            { rowNumber: 2, candidateId: THANDAR.id, orientationDate: '', hubName: '', outcome: 'unchanged' },
+            { rowNumber: 3, candidateId: 'abc', orientationDate: '', hubName: 'Bedok', outcome: 'invalid_candidate_id' },
+          ],
+        },
+      },
+    ]);
+    renderPortal(RECRUITER_PATH.candidateUpdates, { recruiter: RECRUITER_A_SESSION });
+
+    expect(await screen.findByText(CANDIDATE_UPDATES.downloadSummary(2))).toBeInTheDocument();
+
+    const content = `candidate_id,name,orientation_date,hub_name\r\n${ANA.id},"Reyes, Ana",1/2/2030,"Tampines, East"\r\n${THANDAR.id},Thandar Aung,,\r\nabc,X,,Bedok`;
+    await userEvent.upload(document.querySelector('input[type="file"]') as HTMLInputElement, new File([content], 'my-candidates.csv', { type: 'text/csv' }));
+
+    await waitFor(() =>
+      expect(requestsTo(fetchMock, 'POST', '/recruiter/candidate-updates')[0]).toEqual({
+        fileName: 'my-candidates.csv',
+        rows: [
+          { candidateId: ANA.id, orientationDate: '1/2/2030', hubName: 'Tampines, East' },
+          { candidateId: THANDAR.id, orientationDate: '', hubName: '' },
+          { candidateId: 'abc', orientationDate: '', hubName: 'Bedok' },
+        ],
+      }),
+    );
+    expect(await screen.findByText(CANDIDATE_UPDATES.summary({ updated: 1, unchanged: 1, errors: 1 }))).toBeInTheDocument();
+    expect(screen.getByText(CANDIDATE_UPDATES.dateChange(formatDate('2030-01-10'), formatDate('2030-02-01')))).toBeInTheDocument();
+    expect(screen.getByText(CANDIDATE_UPDATE_OUTCOME_LABEL.invalid_candidate_id)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: CANDIDATE_UPDATES_GUIDE.title })).toBeInTheDocument();
   });
 
   it('tells the recruiter when the lock expired before the placement was saved', async () => {
@@ -622,7 +731,7 @@ describe('Recruiter portal', () => {
     renderPortal(`/recruiter/candidates/${THANDAR.id}`, { recruiter: RECRUITER_A_SESSION });
 
     await chooseAggregator(AGGREGATORS[1].name);
-    await userEvent.type(screen.getByLabelText('Planned joining / start date'), '10 Jan 2030{enter}');
+    await userEvent.type(screen.getByLabelText(ORIENTATION.dateLabel), '10 Jan 2030{enter}');
     await userEvent.click(screen.getByRole('button', { name: /Save placement/ }));
 
     expect((await screen.findAllByText(API_ERROR.lockExpired)).length).toBeGreaterThan(0);

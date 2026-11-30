@@ -70,3 +70,28 @@ export interface AccountStatusCopy {
   title: string;
   message: string;
 }
+
+export interface StartDateEditorProps {
+  candidateId: string;
+  startDate?: string;
+  editable: boolean;
+}
+
+export interface HubEditorProps {
+  candidateId: string;
+  hubName?: string;
+  editable: boolean;
+}
+
+export interface StartDateRequestAlertProps {
+  candidateId: string;
+  requestedStartDate: string;
+}
+
+export interface StartDateFormValues {
+  startDate: Dayjs;
+}
+
+export interface HubFormValues {
+  hubName: string;
+}

@@ -10,6 +10,7 @@ import {
   HubImportResult,
   HubUploadRow,
   NotificationList,
+  PartnerPlacement,
   PartnerDetailsInput,
   PartnerStatus,
   RegistrationInput,
@@ -62,6 +63,12 @@ export const getPartnerStatus = async (): Promise<PartnerStatus> =>
 
 export const reschedulePartnerSlot = async (input: RescheduleInput): Promise<PartnerStatus> =>
   toPartnerStatus(await request<BackendPartnerStatus>(API_PATH.partnerReschedule, { method: 'POST', body: input }));
+
+export const getPartnerPlacement = async (): Promise<PartnerPlacement | null> =>
+  (await request<{ placement: PartnerPlacement | null }>(API_PATH.partnerPlacement)).placement;
+
+export const requestStartDateChange = async (startDate: string): Promise<PartnerPlacement | null> =>
+  (await request<{ placement: PartnerPlacement | null }>(API_PATH.partnerStartDateRequest, { method: 'POST', body: { startDate } })).placement;
 
 export const listPartnerNotifications = (): Promise<NotificationList> => request<NotificationList>(API_PATH.partnerNotifications);
 

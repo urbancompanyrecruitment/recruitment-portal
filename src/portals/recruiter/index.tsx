@@ -6,6 +6,7 @@ import { ResetPasswordPage } from '@/shared/passwordReset/ResetPasswordPage';
 import { RecruiterLayout } from './components/RecruiterLayout';
 import { RECRUITER_PATH } from './constant';
 import { CandidateProfilePage } from './pages/CandidateProfilePage';
+import { CandidateUpdatesPage } from './pages/CandidateUpdatesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
@@ -61,6 +62,7 @@ const RecruiterPortal = () => (
       <Route path="profiles" element={<ProfilesPage />} />
       <Route path="my-candidates" element={<MyCandidatesPage />} />
       <Route path="register-candidate" element={<RegisterPartnerPage />} />
+      <Route path="candidate-updates" element={<CandidateUpdatesPage />} />
       <Route path="candidates/:candidateId" element={<CandidateProfilePage />} />
       <Route path="*" element={<Navigate to={RECRUITER_PATH.dashboard} replace />} />
     </Route>

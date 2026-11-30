@@ -1,5 +1,5 @@
 import { formatDate } from '@/domain/format';
-import { PartnerNotificationType, PartnerStage } from '@/domain/interface';
+import { PartnerNotificationType, PartnerStage, StartDateNoticeOutcome } from '@/domain/interface';
 import { PortalOption } from '@/shared/components/interface';
 import { NotificationCopy } from './interface';
 
@@ -81,7 +81,7 @@ export const PARTNER_RESCHEDULE = {
 export const PARTNER_NOTIFICATIONS = {
   label: 'Notifications',
   title: 'Notifications',
-  empty: 'No notifications yet. We will tell you here when you are verified and when a recruiter confirms your placement.',
+  empty: 'No notifications yet. We will tell you here when you are verified, when a recruiter confirms your placement and when your orientation date changes.',
 };
 
 export const NOTIFICATION_REFETCH_MS = 60_000;
@@ -93,8 +93,33 @@ export const NOTIFICATION_COPY: Record<PartnerNotificationType, NotificationCopy
   },
   [PartnerNotificationType.Placement]: {
     title: 'Your placement is confirmed',
-    body: data => `Aggregator: ${data?.aggregatorName ?? 'to be confirmed'}. Joining date: ${formatDate(data?.startDate)}.`,
+    body: data => `Aggregator: ${data?.aggregatorName ?? 'to be confirmed'}. Orientation date: ${formatDate(data?.startDate)}.`,
   },
+  [PartnerNotificationType.StartDate]: {
+    title: 'Orientation date update',
+    body: data => {
+      if (data?.outcome === StartDateNoticeOutcome.RequestRejected) {
+        return `Your request to move it to ${formatDate(data.requestedStartDate)} was not accepted. Your orientation date stays ${formatDate(data.startDate)}.`;
+      }
+
+      const prefix = data?.outcome === StartDateNoticeOutcome.RequestAccepted ? 'Your request was accepted. ' : '';
+
+      return `${prefix}Your orientation date is now ${formatDate(data?.startDate)}.`;
+    },
+  },
+};
+
+export const PARTNER_PLACEMENT = {
+  dateLabel: 'Orientation / joining date',
+  aggregatorLabel: 'Aggregator',
+  requested: (date: string) => `You asked to move it to ${date}. Waiting for your recruiter.`,
+  requestAction: 'Request a different date',
+  requestTitle: 'Request a different orientation date',
+  requestNote: 'Your recruiter will accept or decline the new date. Until then your current date stays. You will get a notification either way.',
+  requestReplaceNote: 'You already asked for a new date. Sending another request replaces it.',
+  dateRequired: 'Choose the date you can start',
+  submit: 'Send request',
+  success: 'Request sent to your recruiter.',
 };
 
 export const THANK_YOU = {

@@ -152,6 +152,8 @@ export const LOCK_NO_EXPIRY_LABEL = 'No expiry';
 
 export const LOCK_DAYS = 3;
 
+export const HUB_NAME_MAX_LENGTH = 120;
+
 export const MINUTES_PER_HOUR = 60;
 
 export const MINUTES_PER_DAY = 1440;

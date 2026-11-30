@@ -32,13 +32,15 @@ export const NotificationBell = ({ partnerId }: NotificationBellProps) => {
       content={
         <div className="partner-notifications">
           {!items.length && <Typography.Text type="secondary">{PARTNER_NOTIFICATIONS.empty}</Typography.Text>}
-          {items.map(item => (
-            <div key={item.id} className={item.read ? 'partner-notification' : 'partner-notification partner-notification-unread'}>
-              <Typography.Text strong>{NOTIFICATION_COPY[item.type].title}</Typography.Text>
-              <div>{NOTIFICATION_COPY[item.type].body(item.data)}</div>
-              <div className="muted small">{formatDateTime(item.createdAt)}</div>
-            </div>
-          ))}
+          {items
+            .filter(item => NOTIFICATION_COPY[item.type])
+            .map(item => (
+              <div key={item.id} className={item.read ? 'partner-notification' : 'partner-notification partner-notification-unread'}>
+                <Typography.Text strong>{NOTIFICATION_COPY[item.type].title}</Typography.Text>
+                <div>{NOTIFICATION_COPY[item.type].body(item.data)}</div>
+                <div className="muted small">{formatDateTime(item.createdAt)}</div>
+              </div>
+            ))}
         </div>
       }
     >

@@ -10,7 +10,7 @@ import { downloadTextFile } from '@/shared/utils/csv';
 import { CSV_FILES, DOWNLOAD_PAGE, OPS_UPLOAD_FILE_NAME, SIGNUP_EXPORT_FILE_NAME } from '../constant';
 import { CandidateDownloadProps } from '../interface';
 import { filterCandidates } from '../utils';
-import { CsvFileCard } from './CsvFileCard';
+import { CsvFileCard } from '@/shared/components/CsvFileCard';
 import { PartnerFilters } from './PartnerFilters';
 
 export const CandidateDownload = ({ file }: CandidateDownloadProps) => {

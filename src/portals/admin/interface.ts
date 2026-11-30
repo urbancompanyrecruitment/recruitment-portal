@@ -27,26 +27,6 @@ export interface OverviewMetric {
   matches: (candidate: Candidate) => boolean;
 }
 
-export interface CsvFileGuide {
-  title: string;
-  purpose: string;
-  action: string;
-  columns: string[];
-  conditions: string[];
-  sample?: CsvFileSample;
-}
-
-export interface CsvFileSample {
-  fileName: string;
-  rows: string[][];
-}
-
-export interface CsvFileCardProps {
-  guide: CsvFileGuide;
-  summary?: string;
-  children: ReactNode;
-}
-
 export interface PartnerFiltersProps {
   value: CandidateFilters;
   onChange: (filters: CandidateFilters) => void;

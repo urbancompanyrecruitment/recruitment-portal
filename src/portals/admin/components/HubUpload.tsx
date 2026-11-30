@@ -8,7 +8,7 @@ import { useAppMutation } from '@/shared/hooks/useAppMutation';
 import { downloadCsv, parseCsvRecords } from '@/shared/utils/csv';
 import { ADMIN_MESSAGE, CSV_FILES, HUB_CSV_HEADERS, HUB_FAIL_CSV_FILE_NAME, HUB_FAIL_CSV_HEADERS, HUB_OUTCOME_LABEL, UPLOAD_RESULT } from '../constant';
 import { HubImportVariables } from '../interface';
-import { CsvFileCard } from './CsvFileCard';
+import { CsvFileCard } from '@/shared/components/CsvFileCard';
 
 const failedColumns: TableColumnsType<HubImportRow> = [
   { title: 'Row', dataIndex: 'rowNumber', key: 'rowNumber', width: 80 },

@@ -1,6 +1,6 @@
 import { LOCK_DAYS } from '@/domain/constant';
-import { RecruiterStatus, ReservationStatus } from '@/domain/interface';
-import { NavItem, PortalOption } from '@/shared/components/interface';
+import { CandidateUpdateOutcome, RecruiterStatus, ReservationStatus } from '@/domain/interface';
+import { CsvFileGuide, NavItem, PortalOption } from '@/shared/components/interface';
 import {
   AccountStatusCopy,
   CandidateTab,
@@ -23,6 +23,7 @@ export const RECRUITER_PATH = {
   profiles: '/recruiter/profiles',
   myCandidates: '/recruiter/my-candidates',
   registerPartner: '/recruiter/register-candidate',
+  candidateUpdates: '/recruiter/candidate-updates',
   candidate: (candidateId: string) => `/recruiter/candidates/${candidateId}`,
 };
 
@@ -33,6 +34,7 @@ export const RECRUITER_NAV_ITEMS: NavItem[] = [
   { path: RECRUITER_PATH.profiles, label: 'Available profiles' },
   { path: RECRUITER_PATH.myCandidates, label: 'My candidates' },
   { path: RECRUITER_PATH.registerPartner, label: 'Register a candidate' },
+  { path: RECRUITER_PATH.candidateUpdates, label: 'Update dates & hubs' },
 ];
 
 export const RECRUITER_HOME = {
@@ -117,8 +119,8 @@ export const DASHBOARD_PREVIEW_COUNT = 3;
 
 export const WORKFLOW_STEPS: WorkflowStep[] = [
   { title: 'Open a verified profile', description: 'The phone numbers appear immediately and the profile is locked for you.' },
-  { title: 'Contact and confirm', description: 'Agree the start date and the aggregator with the candidate.' },
-  { title: 'Save the placement', description: 'Choose the aggregator and the start date before the lock expires.' },
+  { title: 'Contact and confirm', description: 'Agree the orientation date and the aggregator with the candidate.' },
+  { title: 'Save the placement', description: 'Choose the aggregator and the orientation date before the lock expires.' },
 ];
 
 export const PROFILE_SORT_OPTIONS = [
@@ -147,7 +149,81 @@ export const RECRUITER_MESSAGE = {
   phoneCopyFailed: 'Could not copy. Select the number manually.',
 };
 
-export const PLACEMENT_FINAL_NOTE = 'The placement is saved and cannot be edited here. Contact the business team to change the aggregator or the start date.';
+export const ORIENTATION = {
+  dateLabel: 'Orientation / joining date',
+  dateRequired: 'Select the orientation date',
+  dateExtra: 'Confirm this date with the candidate before saving.',
+  hubLabel: 'Hub',
+  noHub: 'Not set',
+  hubPlaceholder: 'Hub name',
+  hubRequired: 'Enter the hub name',
+  change: 'Change',
+  changeDateLabel: 'Change orientation date',
+  changeHubLabel: 'Change hub',
+  setHub: 'Set hub',
+  save: 'Save',
+  cancel: 'Cancel',
+  dateSaved: 'Orientation date saved. The candidate has been notified.',
+  hubSaved: 'Hub saved.',
+  editNote: 'You can change the orientation date and the hub until the candidate joins. The aggregator can only be changed by the business team. The candidate is notified of every new date.',
+  joinedNote: 'The candidate has joined. Contact the business team to change their details.',
+  requestTitle: (date: string) => `The candidate asked to move the orientation date to ${date}.`,
+  requestNote: 'Accepting changes the date. Keeping the current date rejects the request. The candidate is told either way.',
+  accept: 'Accept new date',
+  reject: 'Keep current date',
+  rejectConfirm: 'Keep the current date and tell the candidate their request was not accepted?',
+  accepted: 'New date accepted. The candidate has been notified.',
+  rejected: 'Request declined. The candidate has been notified.',
+  changeRequested: 'Change requested',
+};
+
+export const CANDIDATE_UPDATE_CSV_HEADERS: ['candidate_id', 'name', 'orientation_date', 'hub_name'] = ['candidate_id', 'name', 'orientation_date', 'hub_name'];
+
+export const CANDIDATE_UPDATES_GUIDE: CsvFileGuide = {
+  title: 'Update dates & hubs',
+  purpose: 'Change the orientation date and the hub of many of your candidates at once.',
+  action: 'Upload updated file',
+  columns: CANDIDATE_UPDATE_CSV_HEADERS,
+  conditions: [
+    'Download your candidates, change orientation_date or hub_name, save as CSV and upload the file. candidate_id and name identify the row; do not change them.',
+    'orientation_date is YYYY-MM-DD (2030-01-10) or day first, DD/MM/YYYY (10/01/2030), today or later.',
+    'The orientation date can be changed for placed candidates. The hub can be set for placed candidates and for candidates locked for you.',
+    'A blank cell keeps the current value. Rows you did not change are skipped.',
+    'Candidates who have joined are not in the file and cannot be changed here.',
+    'The candidate is notified of every new orientation date.',
+    'A value with a comma must be in double quotes; spreadsheet apps do this when they save as CSV.',
+    'At most 5,000 rows. Rows that could not be applied are listed after the upload and can be downloaded.',
+  ],
+};
+
+export const CANDIDATE_UPDATES = {
+  downloadAction: 'Download my candidates',
+  downloadFileName: 'my-candidates.csv',
+  downloadSummary: (count: number) => `${count} candidate${count === 1 ? '' : 's'} in the file: placed or locked for you, not joined yet.`,
+  resultTitle: (fileName: string) => `Result: ${fileName}`,
+  summary: (counts: { updated: number; unchanged: number; errors: number }) =>
+    `${counts.updated} updated · ${counts.unchanged} unchanged · ${counts.errors} not applied`,
+  dateChange: (from: string, to: string) => `${from} → ${to}`,
+  failCsvAction: 'Download rows not applied',
+  failCsvFileName: 'candidate-updates-not-applied.csv',
+  failCsvHeaders: ['row', 'candidate_id', 'orientation_date', 'hub_name', 'reason'],
+  completed: 'File processed.',
+  unknownCandidate: 'Unknown candidate',
+};
+
+export const CANDIDATE_UPDATE_OUTCOME_LABEL: Record<CandidateUpdateOutcome, string> = {
+  [CandidateUpdateOutcome.Updated]: 'Updated',
+  [CandidateUpdateOutcome.Unchanged]: 'No change',
+  [CandidateUpdateOutcome.InvalidCandidateId]: 'candidate_id is not a valid candidate ID',
+  [CandidateUpdateOutcome.DuplicateInFile]: 'Candidate appears more than once in the file',
+  [CandidateUpdateOutcome.NotYourCandidate]: 'Not one of your candidates',
+  [CandidateUpdateOutcome.LockEnded]: 'Your lock on this candidate has ended',
+  [CandidateUpdateOutcome.InvalidDate]: 'orientation_date is not a valid date',
+  [CandidateUpdateOutcome.DateInPast]: 'orientation_date is in the past',
+  [CandidateUpdateOutcome.NotPlaced]: 'The placement is not saved yet, so the date cannot be set here',
+  [CandidateUpdateOutcome.AlreadyJoined]: 'The candidate has already joined',
+  [CandidateUpdateOutcome.HubTooLong]: 'hub_name is longer than 120 characters',
+};
 
 export const LOCK_NOTE = `The lock lasts ${LOCK_DAYS} days. Contacting the candidate does not extend it; only a saved placement ends it early.`;
 
@@ -178,7 +254,8 @@ export const REGISTER_PARTNER = {
 };
 
 export const MY_CANDIDATES = {
-  searchPlaceholder: 'Search by name, nationality, location or aggregator',
+  searchPlaceholder: 'Search by name, nationality, location, aggregator or hub',
+  updatesLink: 'Update dates & hubs by CSV',
   searchLabel: 'Search my candidates',
 };
 

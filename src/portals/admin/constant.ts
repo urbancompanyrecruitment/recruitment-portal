@@ -16,7 +16,8 @@ import {
 import { SingaporePhoneFilter, SlotImportCounts } from '@/api/interface';
 import { HOME_PATH } from '@/shared/auth/constant';
 import { NavItem } from '@/shared/components/interface';
-import { AdminTool, AdminToolConfig, AdminToolGroup, CsvFileGuide, OverviewMetric, StatusAction } from './interface';
+import { CsvFileGuide } from '@/shared/components/interface';
+import { AdminTool, AdminToolConfig, AdminToolGroup, OverviewMetric, StatusAction } from './interface';
 
 export const ADMIN_BASE_PATH = '/admin';
 
@@ -261,18 +262,10 @@ export const PLACEMENTS_PAGE = {
   searchEmpty: 'No entries match this search or these filters.',
 };
 
-export const CSV_FILE_CARD = {
-  title: 'About this file',
-  formatLabel: 'Format',
-  formatNote: 'CSV file with a header row and these columns:',
-  sampleAction: 'Download sample CSV',
-  conditionsLabel: 'Conditions',
-};
-
 const UPLOAD_CONDITIONS = [
   'primary_mobile is the number the candidate signed up with, including the country code.',
   'Each primary_mobile can appear only once in a file.',
-  'Values cannot contain a comma. The columns can be in any order.',
+  'The columns can be in any order. A value with a comma must be in double quotes; spreadsheet apps do this when they save as CSV.',
   'At most 5,000 rows per file.',
   'Rows that could not be applied are listed after the upload and can be downloaded as a fail CSV.',
 ];
@@ -282,11 +275,12 @@ export const CSV_FILES: Record<'signedUp' | 'opsUpload' | 'verified' | 'hubs', C
     title: 'Download: signed-up candidates',
     purpose: 'The candidates who signed up, to share for verification.',
     action: 'Download signed-up candidates CSV',
-    columns: ['name', 'location', 'primary_mobile'],
+    columns: ['name', 'location', 'primary_mobile', 'category'],
     conditions: [
       'Includes every candidate that matches the filters, whatever their status.',
       'location is the home city and country the candidate gave at sign-up.',
       'primary_mobile includes the country code, for example +6591234567.',
+      'category is the provider category, the same value as category_key in the ops lead upload file, on every row.',
     ],
   },
   opsUpload: {

@@ -16,7 +16,7 @@ import {
   SLOT_UPLOAD,
 } from '../constant';
 import { SlotImportVariables } from '../interface';
-import { CsvFileCard } from './CsvFileCard';
+import { CsvFileCard } from '@/shared/components/CsvFileCard';
 
 const failedColumns: TableColumnsType<SlotImportRow> = [
   { title: 'Row', dataIndex: 'rowNumber', key: 'rowNumber' },

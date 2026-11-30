@@ -1,3 +1,6 @@
+import { Dayjs } from 'dayjs';
+import { PartnerPlacement } from '@/api/interface';
+
 export interface PartnerLoginFormValues {
   primaryPhone: string;
   lastName: string;
@@ -21,4 +24,14 @@ export interface NotificationBellProps {
 export interface NotificationCopy {
   title: string;
   body: (data?: Record<string, string>) => string;
+}
+
+export interface StartDateRequestModalProps {
+  open: boolean;
+  placement: PartnerPlacement;
+  onClose: () => void;
+}
+
+export interface StartDateRequestFormValues {
+  startDate: Dayjs;
 }

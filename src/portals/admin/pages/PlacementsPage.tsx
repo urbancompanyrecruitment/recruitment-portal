@@ -70,7 +70,7 @@ export const PlacementsPage = () => {
       key: 'aggregator',
       render: (_, lock) => lock.employerName ?? <span className="muted">Not saved</span>,
     },
-    { title: 'Start date', key: 'startDate', render: (_, lock) => formatDate(lock.startDate) },
+    { title: 'Orientation date', key: 'startDate', render: (_, lock) => formatDate(lock.startDate) },
   ];
 
   const releasedColumns: TableColumnsType<AdminReservation> = [

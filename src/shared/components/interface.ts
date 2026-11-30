@@ -88,3 +88,23 @@ export interface FilterSelectProps<Value extends string> {
   options: LabelledOption<Value>[];
   onChange: (value?: Value) => void;
 }
+
+export interface CsvFileGuide {
+  title: string;
+  purpose: string;
+  action: string;
+  columns: string[];
+  conditions: string[];
+  sample?: CsvFileSample;
+}
+
+export interface CsvFileSample {
+  fileName: string;
+  rows: string[][];
+}
+
+export interface CsvFileCardProps {
+  guide: CsvFileGuide;
+  summary?: string;
+  children: ReactNode;
+}

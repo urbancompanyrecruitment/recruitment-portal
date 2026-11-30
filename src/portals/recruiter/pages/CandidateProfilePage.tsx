@@ -24,7 +24,7 @@ import { PlacementInput } from '@/api/interface';
 import { getReservedCandidate, releaseReservation, savePlacement } from '@/api/reservations';
 import { COOKING_FREQUENCY_LABEL, DATE_FORMAT } from '@/domain/constant';
 import { formatDate, formatDateTime, formatLocation, toIsoDate } from '@/domain/format';
-import { ReservationStatus, UserRole } from '@/domain/interface';
+import { PartnerState, ReservationStatus, UserRole } from '@/domain/interface';
 import { formatLockStatus, getReservationStatus } from '@/domain/reservation';
 import { useSessionUser } from '@/shared/auth/session';
 import { CandidateAvatar, Notice, PageHeader, VerificationTag } from '@/shared/components/ui';
@@ -32,12 +32,15 @@ import { useAppMutation } from '@/shared/hooks/useAppMutation';
 import {
   LOCK_NOTE,
   NO_EXPIRY_LOCK,
-  PLACEMENT_FINAL_NOTE,
+  ORIENTATION,
   PLACEMENT_FORM,
   RECRUITER_MESSAGE,
   RECRUITER_PATH,
   WHITESPACE,
 } from '../constant';
+import { HubEditor } from '../components/HubEditor';
+import { StartDateEditor } from '../components/StartDateEditor';
+import { StartDateRequestAlert } from '../components/StartDateRequestAlert';
 import { useMyAggregators } from '../hooks';
 import { PlacementFormValues } from '../interface';
 
@@ -78,13 +81,14 @@ export const CandidateProfilePage = () => {
   const { candidate, reservation } = profile.data;
   const isPlaced = getReservationStatus(reservation) === ReservationStatus.Placed;
   const noAggregators = aggregators.data?.length === 0;
+  const hasJoined = candidate.state === PartnerState.Joined;
 
   return (
     <>
       <PageHeader
         back={{ to: RECRUITER_PATH.myCandidates, label: 'Back to my candidates' }}
         title={candidate.name}
-        subtitle="Contact the candidate, then save the aggregator and start date."
+        subtitle="Contact the candidate, then save the aggregator and orientation date."
       />
       {isPlaced && (
         <Notice tone="success">
@@ -148,6 +152,11 @@ export const CandidateProfilePage = () => {
               size="small"
               items={[
                 { key: 'singapore', label: 'Singapore mobile', children: candidate.singaporePhone ?? 'Not shared yet' },
+                {
+                  key: 'hub',
+                  label: ORIENTATION.hubLabel,
+                  children: <HubEditor key={candidate.hubName} candidateId={candidate.id} hubName={candidate.hubName} editable={!hasJoined} />,
+                },
                 { key: 'location', label: 'Current location', children: formatLocation(candidate) },
                 { key: 'age', label: 'Age', children: `${candidate.age} years` },
                 { key: 'cooking', label: 'Cooking in previous work', children: COOKING_FREQUENCY_LABEL[candidate.cookingFrequency] },
@@ -167,17 +176,31 @@ export const CandidateProfilePage = () => {
           <Card title="Contact & placement" style={{ height: '100%' }}>
             {isPlaced ? (
               <>
+                {reservation.requestedStartDate && candidate.state === PartnerState.Placed && (
+                  <StartDateRequestAlert candidateId={candidate.id} requestedStartDate={reservation.requestedStartDate} />
+                )}
                 <Descriptions
                   column={1}
                   colon={false}
                   size="small"
                   items={[
                     { key: 'aggregator', label: PLACEMENT_FORM.aggregatorLabel, children: reservation.employerName },
-                    { key: 'startDate', label: 'Planned joining / start date', children: formatDate(reservation.startDate) },
+                    {
+                      key: 'startDate',
+                      label: ORIENTATION.dateLabel,
+                      children: (
+                        <StartDateEditor
+                          key={reservation.startDate}
+                          candidateId={candidate.id}
+                          startDate={reservation.startDate}
+                          editable={candidate.state === PartnerState.Placed}
+                        />
+                      ),
+                    },
                   ]}
                 />
                 <Typography.Paragraph type="secondary" className="small" style={{ margin: '16px 0 0' }}>
-                  {PLACEMENT_FINAL_NOTE}
+                  {hasJoined ? ORIENTATION.joinedNote : ORIENTATION.editNote}
                 </Typography.Paragraph>
               </>
             ) : (
@@ -193,9 +216,9 @@ export const CandidateProfilePage = () => {
                 >
                   <Form.Item
                     name="startDate"
-                    label="Planned joining / start date"
-                    extra="Confirm this date with the candidate before saving."
-                    rules={[{ required: true, message: 'Select the planned start date' }]}
+                    label={ORIENTATION.dateLabel}
+                    extra={ORIENTATION.dateExtra}
+                    rules={[{ required: true, message: ORIENTATION.dateRequired }]}
                   >
                     <DatePicker
                       style={{ width: '100%' }}

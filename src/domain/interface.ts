@@ -75,6 +75,7 @@ export enum LockOrigin {
 export enum PartnerNotificationType {
   Verified = 'verified',
   Placement = 'placement',
+  StartDate = 'start_date',
 }
 
 export enum ReservationStatus {
@@ -119,6 +120,31 @@ export interface InterviewCentre {
   cityName: string;
   address: string;
   timeZone: string;
+}
+
+export enum CandidateUpdateOutcome {
+  Updated = 'updated',
+  Unchanged = 'unchanged',
+  InvalidCandidateId = 'invalid_candidate_id',
+  DuplicateInFile = 'duplicate_in_file',
+  NotYourCandidate = 'not_your_candidate',
+  LockEnded = 'lock_ended',
+  InvalidDate = 'invalid_date',
+  DateInPast = 'date_in_past',
+  NotPlaced = 'not_placed',
+  AlreadyJoined = 'already_joined',
+  HubTooLong = 'hub_too_long',
+}
+
+export enum StartDateDecision {
+  Accept = 'accept',
+  Reject = 'reject',
+}
+
+export enum StartDateNoticeOutcome {
+  Changed = 'changed',
+  RequestAccepted = 'request_accepted',
+  RequestRejected = 'request_rejected',
 }
 
 export enum HubRowOutcome {
@@ -239,6 +265,7 @@ export interface Reservation {
   employerName?: string;
   aggregatorId?: string;
   startDate?: string;
+  requestedStartDate?: string;
   placementRecordedAt?: number;
 }
 

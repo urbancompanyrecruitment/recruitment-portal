@@ -25,3 +25,11 @@ export const TABLE_PAGINATION = {
 export const TABLE_SCROLL = { x: true } as const;
 
 export const CARD_PAGE_SIZE = 12;
+
+export const CSV_FILE_CARD = {
+  title: 'About this file',
+  formatLabel: 'Format',
+  formatNote: 'CSV file with a header row and these columns:',
+  sampleAction: 'Download sample CSV',
+  conditionsLabel: 'Conditions',
+};

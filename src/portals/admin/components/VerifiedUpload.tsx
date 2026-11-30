@@ -16,7 +16,7 @@ import {
   VERIFIED_CSV_HEADERS,
 } from '../constant';
 import { ImportVariables } from '../interface';
-import { CsvFileCard } from './CsvFileCard';
+import { CsvFileCard } from '@/shared/components/CsvFileCard';
 
 const failedColumns: TableColumnsType<ImportRow> = [
   { title: 'Row', dataIndex: 'rowNumber', key: 'rowNumber', width: 80 },

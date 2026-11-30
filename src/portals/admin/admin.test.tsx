@@ -14,7 +14,7 @@ import {
   SlotRowOutcome,
   UserRole,
 } from '@/domain/interface';
-import { CHANGE_PASSWORD } from '@/shared/components/constant';
+import { CHANGE_PASSWORD, CSV_FILE_CARD } from '@/shared/components/constant';
 import { ADMIN_SESSION, OPS_ADMIN_SESSION } from '@/test/constant';
 import {
   ADMIN_ACCOUNTS as ADMIN_ACCOUNT_ROWS,
@@ -49,7 +49,6 @@ import {
   ADMIN_TOOLS,
   adminToolPath,
   CREATE_RECRUITER,
-  CSV_FILE_CARD,
   CSV_FILES,
   DOWNLOAD_PAGE,
   HUB_OUTCOME_LABEL,

@@ -4,7 +4,7 @@ import { Route, Routes } from 'react-router-dom';
 import { API_ERROR, QUERY_KEY } from '@/api/constant';
 import { NATIONALITIES, TERMS } from '@/domain/constant';
 import { formatDate } from '@/domain/format';
-import { PartnerNotificationType, PartnerStage, UserRole } from '@/domain/interface';
+import { PartnerNotificationType, PartnerStage, StartDateNoticeOutcome, UserRole } from '@/domain/interface';
 import { Sessions } from '@/shared/auth/interface';
 import { CHANGE_PASSWORD } from '@/shared/components/constant';
 import {
@@ -28,6 +28,7 @@ import {
   PARTNER_HOME,
   PARTNER_LOGIN,
   PARTNER_NOTIFICATIONS,
+  PARTNER_PLACEMENT,
   PARTNER_RESCHEDULE,
   PARTNER_ROUTE,
   PARTNER_STATUS,
@@ -320,6 +321,7 @@ describe('partner portal', () => {
       { path: '/partner/auth/me', body: ANA },
       { path: '/partner/me', body: { partner: ANA, slot: undefined } },
       { path: '/partner/notifications', body: NO_NOTIFICATIONS },
+      { path: '/partner/placement', body: { placement: null } },
     ]);
     renderPartner(PARTNER_ROUTE.status);
 
@@ -426,6 +428,7 @@ describe('partner portal', () => {
       { path: '/partner/me', body: { partner: ANA, slot: undefined } },
       { path: '/partner/notifications', body: { notifications: NOTIFICATIONS, unreadCount: 1 } },
       { method: 'POST', path: '/partner/notifications/read', status: 204 },
+      { path: '/partner/placement', body: { placement: null } },
     ]);
     renderPartner(PARTNER_ROUTE.status);
 
@@ -436,12 +439,48 @@ describe('partner portal', () => {
 
     expect(await screen.findByText(NOTIFICATION_COPY[PartnerNotificationType.Verified].title)).toBeInTheDocument();
     expect(screen.getByText(NOTIFICATION_COPY[PartnerNotificationType.Placement].title)).toBeInTheDocument();
-    expect(screen.getByText(`Aggregator: HomeCare Collective. Joining date: ${formatDate(NOTIFICATIONS[0].data?.startDate)}.`)).toBeInTheDocument();
+    expect(screen.getByText(`Aggregator: HomeCare Collective. Orientation date: ${formatDate(NOTIFICATIONS[0].data?.startDate)}.`)).toBeInTheDocument();
     expect(requestsTo(fetchMock, 'POST', '/partner/notifications/read')).toHaveLength(0);
 
     await userEvent.click(bell);
 
     await waitFor(() => expect(requestsTo(fetchMock, 'POST', '/partner/notifications/read')).toHaveLength(1));
+  });
+
+  it('shows the orientation date and lets a placed candidate ask their recruiter for a different date', async () => {
+    const placement = { startDate: '2030-01-10', aggregatorName: 'HomeCare Collective', requestedStartDate: '2030-01-15', canRequestChange: true };
+    const fetchMock = stubApi([
+      ...PUBLIC_STUBS,
+      { path: '/partner/auth/me', body: ANA },
+      { path: '/partner/me', body: { partner: ANA, slot: undefined } },
+      { path: '/partner/notifications', body: NO_NOTIFICATIONS },
+      { path: '/partner/placement', body: { placement } },
+      { method: 'POST', path: '/partner/placement/start-date-request', body: { placement: { ...placement, requestedStartDate: '2030-01-20' } } },
+    ]);
+    renderPartner(PARTNER_ROUTE.status);
+
+    expect(await screen.findByText(formatDate('2030-01-10'))).toBeInTheDocument();
+    expect(screen.getByText('HomeCare Collective')).toBeInTheDocument();
+    expect(screen.getByText(PARTNER_PLACEMENT.requested(formatDate('2030-01-15')))).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: PARTNER_PLACEMENT.requestAction }));
+    expect(await screen.findByText(PARTNER_PLACEMENT.requestReplaceNote)).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText(PARTNER_PLACEMENT.dateLabel), '20 Jan 2030{enter}');
+
+    await waitFor(() => expect(requestsTo(fetchMock, 'POST', '/partner/placement/start-date-request')[0]).toEqual({ startDate: '2030-01-20' }));
+  }, 20000);
+
+  it('words every orientation date notification for the candidate', () => {
+    const copy = NOTIFICATION_COPY[PartnerNotificationType.StartDate];
+
+    expect(copy.body({ startDate: '2030-01-10', outcome: StartDateNoticeOutcome.Changed })).toBe(`Your orientation date is now ${formatDate('2030-01-10')}.`);
+    expect(copy.body({ startDate: '2030-01-20', outcome: StartDateNoticeOutcome.RequestAccepted })).toBe(
+      `Your request was accepted. Your orientation date is now ${formatDate('2030-01-20')}.`,
+    );
+    expect(copy.body({ startDate: '2030-01-10', requestedStartDate: '2030-01-20', outcome: StartDateNoticeOutcome.RequestRejected })).toBe(
+      `Your request to move it to ${formatDate('2030-01-20')} was not accepted. Your orientation date stays ${formatDate('2030-01-10')}.`,
+    );
   });
 
   it('shows an empty bell without a count when there is nothing to tell, and no bell to visitors', async () => {

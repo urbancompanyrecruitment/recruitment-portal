@@ -12,7 +12,7 @@ import { useSessionUser } from '@/shared/auth/session';
 import { TABLE_PAGINATION, TABLE_SCROLL } from '@/shared/components/constant';
 import { CandidateAvatar, FilterSelect, PageHeader, SearchBox } from '@/shared/components/ui';
 import { matchesSearch } from '@/shared/utils/search';
-import { CANDIDATE_TABS, MY_CANDIDATES, RECRUITER_PATH, REGISTERED_PARTNERS, REGISTERED_STATUS_FILTER } from '../constant';
+import { CANDIDATE_TABS, MY_CANDIDATES, ORIENTATION, RECRUITER_PATH, REGISTERED_PARTNERS, REGISTERED_STATUS_FILTER } from '../constant';
 import { useMyReservations, useRegisteredCandidates } from '../hooks';
 import { CandidateTab } from '../interface';
 
@@ -28,7 +28,7 @@ export const MyCandidatesPage = () => {
   const [registeredState, setRegisteredState] = useState<PartnerState>();
 
   const matching = data.filter(({ candidate, reservation }) =>
-    matchesSearch(search, [candidate.name, candidate.nationality, candidate.city, candidate.country, reservation.employerName]),
+    matchesSearch(search, [candidate.name, candidate.nationality, candidate.city, candidate.country, reservation.employerName, candidate.hubName]),
   );
   const rowsByTab = Object.fromEntries(
     CANDIDATE_TABS.map(tab => [
@@ -42,7 +42,11 @@ export const MyCandidatesPage = () => {
 
   return (
     <>
-      <PageHeader title="My candidates" subtitle="Manage your locked profiles, confirmed placements and the candidates you registered." />
+      <PageHeader
+        title="My candidates"
+        subtitle="Manage your locked profiles, confirmed placements and the candidates you registered."
+        extra={<Link to={RECRUITER_PATH.candidateUpdates}>{MY_CANDIDATES.updatesLink} →</Link>}
+      />
       <SearchBox value={search} onChange={setSearch} placeholder={MY_CANDIDATES.searchPlaceholder} label={MY_CANDIDATES.searchLabel} />
       <Tabs
         activeKey={activeTab}
@@ -89,8 +93,20 @@ export const MyCandidatesPage = () => {
             },
             {
               key: 'startDate',
-              title: 'Start date',
-              render: (_, { reservation }) => formatDate(reservation.startDate),
+              title: 'Orientation date',
+              render: (_, { candidate, reservation }) => (
+                <Flex vertical gap={4} align="flex-start">
+                  <span className="nowrap">{formatDate(reservation.startDate)}</span>
+                  {reservation.requestedStartDate && candidate.state === PartnerState.Placed && (
+                    <Tag color="processing">{ORIENTATION.changeRequested}</Tag>
+                  )}
+                </Flex>
+              ),
+            },
+            {
+              key: 'hub',
+              title: ORIENTATION.hubLabel,
+              render: (_, { candidate }) => candidate.hubName ?? <Typography.Text type="secondary">{ORIENTATION.noHub}</Typography.Text>,
             },
             {
               key: 'aggregator',

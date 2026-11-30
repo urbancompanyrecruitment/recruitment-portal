@@ -3,6 +3,7 @@ import {
   AdminRole,
   Candidate,
   CookingFrequency,
+  CandidateUpdateOutcome,
   HubRowOutcome,
   SlotRowOutcome,
   ImportRowOutcome,
@@ -132,6 +133,38 @@ export interface HubImportResult {
   rows: HubImportRow[];
 }
 
+export interface CandidateUpdateRow {
+  candidateId: string;
+  orientationDate: string;
+  hubName: string;
+}
+
+export interface CandidateUpdateImportRow extends CandidateUpdateRow {
+  rowNumber: number;
+  outcome: CandidateUpdateOutcome;
+  previousOrientationDate?: string;
+  newOrientationDate?: string;
+}
+
+export interface CandidateUpdateImportResult {
+  fileName: string;
+  counts: { rows: number; updated: number; unchanged: number; errors: number };
+  rows: CandidateUpdateImportRow[];
+}
+
+export interface CandidateChangeResult {
+  outcome: CandidateUpdateOutcome;
+  previousStartDate?: string;
+  startDate?: string;
+}
+
+export interface PartnerPlacement {
+  startDate: string;
+  aggregatorName: string;
+  requestedStartDate?: string;
+  canRequestChange: boolean;
+}
+
 export interface SlotUploadRow {
   centre: string;
   startTime: string;
@@ -236,6 +269,7 @@ export interface BackendLock {
   employerName?: string;
   aggregatorId?: string;
   startDate?: string;
+  requestedStartDate?: string;
   placementRecordedAt?: string;
 }
 
