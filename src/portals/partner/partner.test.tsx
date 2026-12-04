@@ -8,12 +8,16 @@ import { PartnerNotificationType, PartnerStage, StartDateNoticeOutcome, UserRole
 import { Sessions } from '@/shared/auth/interface';
 import { CHANGE_PASSWORD } from '@/shared/components/constant';
 import {
+  CENTRE_ADDRESS_TITLE,
   CHOOSE_CITY_MESSAGE,
+  CHOOSE_ONE_ERROR,
   CONSENT_ERROR,
+  FILL_IN_ERROR,
+  HEARD_ABOUT,
   INTERVIEW_CITY_HINT,
+  NO_INTERVIEW_CITY,
   PRIMARY_PHONE_ERROR,
   REGISTRATION_COPY,
-  SINGAPORE_PHONE_ERROR,
 } from '@/shared/registration/constant';
 import { RegistrationMode } from '@/shared/registration/interface';
 import { PARTNER_SESSION } from '@/test/constant';
@@ -69,26 +73,30 @@ const renderPartner = (route = PARTNER_ROUTE.registration, sessions: Sessions = 
     { route, sessions },
   );
 
-const fillDetails = async (primaryPhone: string) => {
+const fillDetails = async (primaryPhone: string, country = 'Singapore') => {
   await userEvent.type(screen.getByLabelText('First name'), 'Test');
   await userEvent.type(screen.getByLabelText('Last name'), 'Partner');
-  await userEvent.type(screen.getByLabelText('Primary mobile number'), primaryPhone);
-  await chooseOption('Current country', 'Singapore');
-  await userEvent.type(screen.getByLabelText('Current city'), 'Singapore');
+  await userEvent.type(screen.getByLabelText('Mobile number'), primaryPhone);
+  await chooseOption('Country you live in now', country);
+  await userEvent.type(screen.getByLabelText('City you live in now'), 'Singapore');
   await searchOption('Nationality', 'Myanmar');
   await userEvent.type(screen.getByLabelText('Age'), '29');
-  await chooseOption('Where did you hear about us?', 'TikTok');
+  await userEvent.type(screen.getByLabelText(HEARD_ABOUT.label), 'TikTok');
   fireEvent.click(screen.getAllByRole('radio', { name: 'Yes' })[0]);
   fireEvent.click(screen.getAllByRole('radio', { name: 'No' })[1]);
-  await chooseOption(COPY.cookingLabel, 'Daily');
-  await chooseOption('Interview city', 'Tampines, Singapore');
-  await chooseFirstSlot();
-  await userEvent.click(screen.getByRole('checkbox', { name: /I consent/ }));
+  await chooseOption(COPY.cookingLabel, 'Every day');
+
+  if (country !== 'Others') {
+    await chooseOption('Assessment city', 'Tampines, Singapore');
+    await chooseFirstSlot();
+  }
+
+  await userEvent.click(screen.getByRole('checkbox', { name: /I agree/ }));
 };
 
-const signIn = async (primaryPhone: string, lastName: string) => {
+const signIn = async (primaryPhone: string, fullName: string) => {
   await userEvent.type(await screen.findByLabelText(PARTNER_LOGIN.phoneLabel), primaryPhone);
-  await userEvent.type(screen.getByLabelText(PARTNER_LOGIN.lastNameLabel), lastName);
+  await userEvent.type(screen.getByLabelText(PARTNER_LOGIN.fullNameLabel), fullName);
   await userEvent.click(screen.getByRole('button', { name: SUBMIT_LOGIN }));
 };
 
@@ -110,7 +118,7 @@ describe('partner portal', () => {
     stubApi(BASE_STUBS);
     renderPartner();
 
-    await openSelect('Current country');
+    await openSelect('Country you live in now');
     await findOption('Others');
     expect(openOptionTitles()).toEqual(['Singapore', 'Myanmar', 'Others']);
 
@@ -120,43 +128,38 @@ describe('partner portal', () => {
     expect(NATIONALITIES).toEqual(expect.arrayContaining(['Singapore', 'Myanmar', 'Philippines', 'Indonesia', 'India', 'Vietnam']));
   });
 
-  it('lists the interview cities of the chosen country, and every city for Others', async () => {
+  it('lists the assessment cities of the chosen country, and none for Others', async () => {
     const fetchMock = stubApi(BASE_STUBS);
     renderPartner();
 
-    expect(screen.getByLabelText('Interview city')).toBeDisabled();
+    expect(screen.getByLabelText('Assessment city')).toBeDisabled();
     expect(screen.getByText(INTERVIEW_CITY_HINT.noCountry)).toBeInTheDocument();
 
-    await chooseOption('Current country', 'Myanmar');
+    await chooseOption('Country you live in now', 'Myanmar');
     expect(await screen.findByText(INTERVIEW_CITY_HINT.single)).toBeInTheDocument();
 
-    await openSelect('Interview city');
+    await openSelect('Assessment city');
     const yangon = await findOption('Yangon, Myanmar');
     expect(openOptionTitles()).not.toContain('Tampines, Singapore');
     fireEvent.click(yangon);
     await chooseFirstSlot();
+    expect(screen.getByText(COPY.slotNotice)).toBeInTheDocument();
 
-    await chooseOption('Current country', 'Others');
-    expect(await screen.findByText(INTERVIEW_CITY_HINT.others)).toBeInTheDocument();
+    await chooseOption('Country you live in now', 'Others');
+    expect(await screen.findByText(NO_INTERVIEW_CITY.hint)).toBeInTheDocument();
+    expect(screen.getByText(NO_INTERVIEW_CITY.placeholder)).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: /^\d{2}:00$/ })).not.toBeInTheDocument();
-
-    await openSelect('Interview city');
-    await findOption('Tampines, Singapore');
-    expect(openOptionTitles()).toContain('Yangon, Myanmar');
+    expect(screen.queryByText(COPY.slotNotice)).not.toBeInTheDocument();
 
     const requested = fetchMock.mock.calls.map(([input]) => String(input)).filter(url => url.includes('interview-cities'));
-    expect(requested).toEqual([
-      '/api/partner/interview-cities',
-      '/api/partner/interview-cities?country=Myanmar',
-      '/api/partner/interview-cities?country=Others',
-    ]);
+    expect(requested).not.toContain('/api/partner/interview-cities?country=Others');
   });
 
   it('selects the interview centre by itself when the country has only one, so the partner only picks a time', async () => {
     stubApi([{ path: '/partner/interview-cities?country=Singapore', body: [{ ...SINGAPORE_CITIES[0], name: 'Singapore' }] }, ...BASE_STUBS]);
     renderPartner();
 
-    await chooseOption('Current country', 'Singapore');
+    await chooseOption('Country you live in now', 'Singapore');
 
     expect(await screen.findByText(INTERVIEW_CITY_HINT.single)).toBeInTheDocument();
     expect((await findSlotButtons()).length).toBeGreaterThan(0);
@@ -164,7 +167,8 @@ describe('partner portal', () => {
 
     await chooseFirstSlot();
 
-    expect(await screen.findByText(SINGAPORE_CITIES[0].centre)).toBeInTheDocument();
+    expect(await screen.findByText(CENTRE_ADDRESS_TITLE('Singapore'))).toBeInTheDocument();
+    expect(screen.queryByText(SINGAPORE_CITIES[0].centre)).not.toBeInTheDocument();
   });
 
   it('links the partner terms and conditions PDF from the registration form', async () => {
@@ -182,16 +186,18 @@ describe('partner portal', () => {
     stubApi(BASE_STUBS);
     renderPartner();
 
-    await chooseOption('Current country', 'Singapore');
-    await chooseOption('Interview city', 'Tampines, Singapore');
+    await chooseOption('Country you live in now', 'Singapore');
+    await chooseOption('Assessment city', 'Tampines, Singapore');
     await chooseFirstSlot();
 
-    expect(await screen.findByText('Tampines Centre', { selector: 'h4' })).toBeInTheDocument();
+    expect(await screen.findByText(CENTRE_ADDRESS_TITLE('Tampines'), { selector: 'h4' })).toBeInTheDocument();
+    expect(screen.queryByText('Interview centre')).not.toBeInTheDocument();
+    expect(screen.getByText(/\(Singapore time\)/)).toBeInTheDocument();
     expect(screen.getByText(/Tampines Central/)).toBeInTheDocument();
     expect(screen.getByText(/3 seats left/)).toBeInTheDocument();
   });
 
-  it('asks for a first and last name but no email or password, and validates the numbers and consent', async () => {
+  it('asks for a first and last name but no email, password or Singapore number, and validates the number and consent', async () => {
     stubApi(BASE_STUBS);
     renderPartner();
 
@@ -202,18 +208,22 @@ describe('partner portal', () => {
     expect(screen.queryByLabelText('Full name')).not.toBeInTheDocument();
     expect(screen.queryByText(/legal approval/i)).not.toBeInTheDocument();
 
-    await userEvent.type(screen.getByLabelText('Primary mobile number'), '91234567');
-    await userEvent.type(screen.getByLabelText('Singapore mobile number'), '+65 1234');
+    expect(screen.queryByLabelText('Singapore mobile number')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Recruiter / referrer name')).not.toBeInTheDocument();
+    expect(screen.getByText(HEARD_ABOUT.hint)).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('Mobile number'), '91234567');
     await userEvent.click(screen.getByRole('button', { name: SUBMIT_REGISTRATION }));
 
     expect(await screen.findByText(PRIMARY_PHONE_ERROR)).toBeInTheDocument();
-    expect(await screen.findByText(SINGAPORE_PHONE_ERROR)).toBeInTheDocument();
     expect(await screen.findByText(CONSENT_ERROR)).toBeInTheDocument();
+    expect(screen.getAllByText(FILL_IN_ERROR).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(CHOOSE_ONE_ERROR).length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Last name')).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('registers with first and last name, sends booleans and keys, then signs in with the primary mobile and last name', async () => {
-    const registered = { ...LIN, name: 'Test Partner', primaryPhone: '+6598765432', singaporePhone: '+6598765432' };
+  it('registers with first and last name, sends booleans and keys, then signs in with the mobile and full name', async () => {
+    const registered = { ...LIN, name: 'Test Partner', primaryPhone: '+6598765432' };
     const fetchMock = stubApi([
       ...BASE_STUBS,
       { method: 'POST', path: '/partner/sign-up', status: 201, body: { partner: registered, slot: slotsFor('tampines')[0] } },
@@ -222,11 +232,7 @@ describe('partner portal', () => {
     ]);
     renderPartner();
 
-    expect(screen.queryByText(COPY.copyPrimaryLabel)).not.toBeInTheDocument();
     await fillDetails('+65 9876 5432');
-    await userEvent.click(screen.getByRole('checkbox', { name: COPY.copyPrimaryLabel }));
-    expect(screen.getByLabelText('Singapore mobile number')).toHaveValue('+65 9876 5432');
-
     await userEvent.click(screen.getByRole('button', { name: SUBMIT_REGISTRATION }));
 
     expect(await screen.findByText(THANK_YOU.title)).toBeInTheDocument();
@@ -238,10 +244,9 @@ describe('partner portal', () => {
       firstName: 'Test',
       lastName: 'Partner',
       primaryPhone: '+65 9876 5432',
-      singaporePhone: '+65 9876 5432',
       country: 'Singapore',
       nationality: 'Myanmar',
-      source: 'tiktok',
+      referrer: 'TikTok',
       cookingFrequency: 'daily',
       comfortableWithDogs: true,
       deepCleaningExperience: false,
@@ -249,6 +254,8 @@ describe('partner portal', () => {
       interviewCity: 'tampines',
       slotId: slotsFor('tampines')[0].id,
     });
+    expect(body).not.toHaveProperty('source');
+    expect(body).not.toHaveProperty('singaporePhone');
     expect(body).not.toHaveProperty('password');
     expect(body).not.toHaveProperty('email');
     expect(body).not.toHaveProperty('name');
@@ -256,7 +263,7 @@ describe('partner portal', () => {
     await userEvent.click(screen.getByRole('button', { name: THANK_YOU.checkStatus }));
     expect(await screen.findByText(PARTNER_LOGIN.title)).toBeInTheDocument();
 
-    await signIn('+65 9876 5432', ' Partner ');
+    await signIn('+65 9876 5432', ' Test Partner ');
 
     expect(await screen.findByText(PARTNER_STATUS.title)).toBeInTheDocument();
     expect(screen.getAllByText('Test Partner')).toHaveLength(2);
@@ -264,7 +271,24 @@ describe('partner portal', () => {
     expect(screen.queryByRole('button', { name: CHANGE_PASSWORD.button })).not.toBeInTheDocument();
 
     const [loginBody] = requestsTo(fetchMock, 'POST', '/partner/auth/login');
-    expect(loginBody).toEqual({ primaryPhone: '+65 9876 5432', lastName: 'Partner' });
+    expect(loginBody).toEqual({ primaryPhone: '+65 9876 5432', fullName: 'Test Partner' });
+  }, 30000);
+
+  it('lets a candidate living in another country apply without an assessment slot', async () => {
+    const registered = { ...LIN, name: 'Test Partner', country: 'Others', interviewCity: undefined, slotId: undefined };
+    const fetchMock = stubApi([...BASE_STUBS, { method: 'POST', path: '/partner/sign-up', status: 201, body: { partner: registered } }]);
+    renderPartner();
+
+    await fillDetails('+66 9876 5432', 'Others');
+    await userEvent.click(screen.getByRole('button', { name: SUBMIT_REGISTRATION }));
+
+    expect(await screen.findByText(THANK_YOU.title)).toBeInTheDocument();
+    expect(screen.getByText(THANK_YOU.noSlot)).toBeInTheDocument();
+
+    const [body] = requestsTo(fetchMock, 'POST', '/partner/sign-up');
+    expect(body).toMatchObject({ country: 'Others', referrer: 'TikTok' });
+    expect(body).not.toHaveProperty('slotId');
+    expect(body).not.toHaveProperty('interviewCity');
   }, 30000);
 
   it('shows the backend error when the primary mobile is already registered', async () => {
@@ -291,7 +315,7 @@ describe('partner portal', () => {
 
     expect(await screen.findByText(PARTNER_LOGIN.title)).toBeInTheDocument();
 
-    await signIn(THANDAR.primaryPhone!, 'Aung');
+    await signIn(THANDAR.primaryPhone!, 'Thandar Aung');
 
     expect(await screen.findByText(PARTNER_STATUS.stages[1].title)).toBeInTheDocument();
     expect(screen.getAllByText('Thandar Aung')).toHaveLength(2);
@@ -329,7 +353,7 @@ describe('partner portal', () => {
     expect(screen.getByText('Tampines East')).toBeInTheDocument();
   });
 
-  it('checks the number format first, then shows the backend error for a wrong last name', async () => {
+  it('checks the number format first, then says the mobile number or full name is wrong', async () => {
     const fetchMock = stubApi([
       ...BASE_STUBS,
       { method: 'POST', path: '/partner/auth/login', status: 401, body: { error: { code: 'INVALID_CREDENTIALS' } } },
@@ -340,15 +364,15 @@ describe('partner portal', () => {
 
     await signIn('thandar.aung@example.com', 'Someone');
 
-    expect(await screen.findByText(PRIMARY_PHONE_ERROR)).toBeInTheDocument();
+    expect(await screen.findByText(PARTNER_LOGIN.phoneError)).toBeInTheDocument();
     expect(requestsTo(fetchMock, 'POST', '/partner/auth/login')).toHaveLength(0);
 
     await userEvent.clear(screen.getByLabelText(PARTNER_LOGIN.phoneLabel));
     await userEvent.type(screen.getByLabelText(PARTNER_LOGIN.phoneLabel), THANDAR.primaryPhone!);
     await userEvent.click(screen.getByRole('button', { name: SUBMIT_LOGIN }));
 
-    expect(await screen.findByText(API_ERROR.invalidCredentials)).toBeInTheDocument();
-    expect(requestsTo(fetchMock, 'POST', '/partner/auth/login')[0]).toEqual({ primaryPhone: THANDAR.primaryPhone, lastName: 'Someone' });
+    expect(await screen.findByText(PARTNER_LOGIN.wrongDetails)).toBeInTheDocument();
+    expect(requestsTo(fetchMock, 'POST', '/partner/auth/login')[0]).toEqual({ primaryPhone: THANDAR.primaryPhone, fullName: 'Someone' });
   });
 
   it('restores the session from the cookie in a new tab and shows the status page, not the sign-in form', async () => {
@@ -388,10 +412,10 @@ describe('partner portal', () => {
     expect(await screen.findByText(PARTNER_LOGIN.title)).toBeInTheDocument();
     expect(screen.queryByText(/seeded|demo/i)).not.toBeInTheDocument();
     expect(screen.getByLabelText(PARTNER_LOGIN.phoneLabel)).toHaveValue('');
-    expect(screen.getByLabelText(PARTNER_LOGIN.lastNameLabel)).toHaveValue('');
+    expect(screen.getByLabelText(PARTNER_LOGIN.fullNameLabel)).toHaveValue('');
   });
 
-  it('lets a registered partner pick a new interview slot from the status page', async () => {
+  it('lets a registered partner pick a new assessment time from the status page', async () => {
     const [bookedSlot, newSlot] = slotsFor('tampines');
     const fetchMock = stubApi([
       ...PUBLIC_STUBS,
@@ -407,10 +431,10 @@ describe('partner portal', () => {
     expect(await screen.findByText(PARTNER_RESCHEDULE.title)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: PARTNER_RESCHEDULE.submit }));
-    expect(await screen.findByText('Choose an interview city')).toBeInTheDocument();
+    expect(await screen.findByText(CHOOSE_ONE_ERROR)).toBeInTheDocument();
     expect(requestsTo(fetchMock, 'POST', '/partner/reschedule')).toHaveLength(0);
 
-    await chooseOption('Interview city', 'Tampines, Singapore');
+    await chooseOption('Assessment city', 'Tampines, Singapore');
 
     const slotButtons = await findSlotButtons();
     fireEvent.click(slotButtons[1]);

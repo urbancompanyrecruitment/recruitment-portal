@@ -38,21 +38,21 @@ export const RECRUITER_NAV_ITEMS: NavItem[] = [
 ];
 
 export const RECRUITER_HOME = {
-  title: 'Recruiter dashboard',
-  subtitle: 'Find verified candidates, contact them and record placements. Every account is approved by the team that manages this portal.',
+  title: 'Recruiter portal',
+  subtitle: 'Find successful candidates, contact them and record placements.',
 };
 
 export const RECRUITER_HOME_OPTIONS: PortalOption[] = [
   {
     title: 'New here?',
-    description: 'Create an account with your email and organisation. The team reviews every request before you can use the dashboard.',
-    action: 'Create an account →',
+    description: 'Request an account with your email and organisation. You can use it once our team approves it.',
+    action: 'Request an account →',
     to: RECRUITER_PATH.signUp,
     primary: true,
   },
   {
     title: 'Already have an account?',
-    description: 'Sign in with your email and password to open your recruiter dashboard.',
+    description: 'Sign in with your email and password.',
     action: 'Sign in',
     to: RECRUITER_PATH.login,
   },
@@ -60,18 +60,17 @@ export const RECRUITER_HOME_OPTIONS: PortalOption[] = [
 
 export const RECRUITER_LOGIN = {
   title: 'Welcome back',
-  subtitle: 'Sign in to your recruitment workspace.',
+  subtitle: 'Sign in to your recruiter account.',
   signUpPrompt: 'No account yet?',
-  signUpLink: 'Create an account',
-  accountNote: 'If the team created your account, sign in with the temporary password they shared and change it afterwards.',
+  signUpLink: 'Request an account',
+  accountNote: 'If our team created your account for you, sign in with the temporary password they sent you, then change it.',
 };
 
 export const RECRUITER_SIGN_UP = {
-  title: 'Create a recruiter account',
-  subtitle: 'Tell us who you are. The team approves every account.',
+  title: 'Request a recruiter account',
   submit: 'Request account →',
   mismatch: 'Passwords do not match',
-  approvalNote: 'Your request goes to the team. You can use the dashboard once they approve it.',
+  approvalNote: 'You can sign in once our team approves your request.',
   termsNote: 'By requesting an account you accept the recruiter',
   loginPrompt: 'Already have an account?',
   loginLink: 'Sign in',
@@ -248,7 +247,7 @@ export const REGISTER_PARTNER = {
   successMessage: 'Candidate registered.',
   successTitle: (name: string) => `${name} is registered`,
   successSubtitle:
-    'The business team will contact them before the interview. They can sign in with their primary mobile number and last name. Once they are verified they appear in your candidates, locked to you with no expiry.',
+    'The business team will contact them before the interview. They can sign in with their mobile number and full name. Once they are verified they appear in your candidates, locked to you with no expiry.',
   registerAnother: 'Register another candidate',
   viewCandidates: 'View my candidates',
 };

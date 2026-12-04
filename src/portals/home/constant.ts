@@ -5,21 +5,21 @@ import { PortalOption } from '@/shared/components/interface';
 
 export const HOME = {
   title: `Welcome to ${APP_NAME}`,
-  subtitle: 'The recruitment and onboarding portal for cleaning professionals in Singapore. Choose where you want to go.',
+  subtitle: 'The job portal for cleaning professionals in Singapore.',
 };
 
 export const HOME_OPTIONS: PortalOption[] = [
   {
-    title: 'I am a candidate',
-    description: 'Register as a candidate, choose your interview slot, or sign in to follow your progress.',
-    action: 'Go to the candidate dashboard →',
+    title: 'I am looking for a job',
+    description: 'Apply for a job or check your application.',
+    action: 'Go to job applicant page →',
     to: PORTAL_PATH[UserRole.Partner],
     primary: true,
   },
   {
     title: 'I am a recruiter',
-    description: 'Request a recruiter account, or sign in to find verified candidates and record placements.',
-    action: 'Go to the recruiter dashboard →',
+    description: 'For recruiters only. Request an account, or sign in to track candidates.',
+    action: 'Go to recruiter page →',
     to: PORTAL_PATH[UserRole.Recruiter],
   },
 ];

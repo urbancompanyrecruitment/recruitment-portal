@@ -1,12 +1,10 @@
 import { Button, Card, Descriptions, Flex, Result } from 'antd';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { registerCandidate } from '@/api/candidates';
 import { useInterviewCities } from '@/api/hooks';
 import { RegistrationResult } from '@/api/interface';
-import { DAY_DATE_FORMAT } from '@/domain/constant';
-import { findCity } from '@/domain/slot';
+import { findCity, formatCandidateSlot } from '@/domain/slot';
 import { PageHeader } from '@/shared/components/ui';
 import { useAppMutation } from '@/shared/hooks/useAppMutation';
 import { RegistrationMode } from '@/shared/registration/interface';
@@ -26,11 +24,7 @@ export const RegistrationPage = () => {
         <PartnerDetailsForm
           mode={RegistrationMode.Partner}
           submitting={register.isPending}
-          onSubmit={({ source, ...details }) => {
-            if (!source) return;
-
-            register.mutate({ ...details, source }, { onSuccess: setRegistration });
-          }}
+          onSubmit={({ referrer, ...details }) => register.mutate({ ...details, referrer: referrer ?? '' }, { onSuccess: setRegistration })}
         />
       </>
     );
@@ -60,16 +54,15 @@ export const RegistrationPage = () => {
           size="small"
           items={[
             { key: 'name', label: 'Name', children: candidate.name },
-            { key: 'primary', label: 'Primary mobile', children: candidate.primaryPhone },
-            ...(candidate.singaporePhone ? [{ key: 'singapore', label: 'Singapore mobile', children: candidate.singaporePhone }] : []),
+            { key: 'primary', label: THANK_YOU.phoneLabel, children: candidate.primaryPhone },
             ...(slot && city
               ? [
                   { key: 'centre', label: 'Interview centre', children: `${city.centre}, ${city.name}` },
-                  { key: 'when', label: 'Day & time', children: `${dayjs(slot.date).format(DAY_DATE_FORMAT)} · ${slot.time} (${slot.timeZone})` },
+                  { key: 'when', label: 'Day & time', children: formatCandidateSlot(slot) },
                   { key: 'address', label: 'Address', children: city.address },
                   { key: 'instructions', label: 'Instructions', children: city.instructions },
                 ]
-              : [{ key: 'no-slot', label: 'Interview', children: THANK_YOU.noSlot }]),
+              : [{ key: 'no-slot', label: THANK_YOU.noSlotLabel, children: THANK_YOU.noSlot }]),
           ]}
         />
       </Result>

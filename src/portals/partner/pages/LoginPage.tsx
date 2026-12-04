@@ -2,17 +2,20 @@ import { useMutation } from '@tanstack/react-query';
 import { Alert, Button, Card, Form, Input, Typography } from 'antd';
 import { Link } from 'react-router-dom';
 import { signInPartner } from '@/api/auth';
+import { HttpError } from '@/api/http';
 import { PHONE_PATTERN } from '@/domain/constant';
 import { useAuth } from '@/shared/auth/session';
 import { PageHeader } from '@/shared/components/ui';
-import { PRIMARY_PHONE_ERROR } from '@/shared/registration/constant';
-import { PARTNER_LOGIN, PARTNER_ROUTE } from '../constant';
+import { INVALID_CREDENTIALS_CODE, PARTNER_LOGIN, PARTNER_ROUTE } from '../constant';
 import { PartnerLoginFormValues } from '../interface';
+
+const loginErrorMessage = (error: Error): string =>
+  error instanceof HttpError && error.code === INVALID_CREDENTIALS_CODE ? PARTNER_LOGIN.wrongDetails : error.message;
 
 export const LoginPage = () => {
   const { signInAs } = useAuth();
   const login = useMutation({
-    mutationFn: ({ primaryPhone, lastName }: PartnerLoginFormValues) => signInPartner(primaryPhone.trim(), lastName.trim()),
+    mutationFn: ({ primaryPhone, fullName }: PartnerLoginFormValues) => signInPartner(primaryPhone.trim(), fullName.trim()),
     onSuccess: signInAs,
   });
 
@@ -24,18 +27,18 @@ export const LoginPage = () => {
           <Form.Item
             name="primaryPhone"
             label={PARTNER_LOGIN.phoneLabel}
-            rules={[{ required: true, pattern: PHONE_PATTERN, message: PRIMARY_PHONE_ERROR }]}
+            rules={[{ required: true, pattern: PHONE_PATTERN, message: PARTNER_LOGIN.phoneError }]}
           >
             <Input type="tel" autoComplete="tel" placeholder="+65 9123 4567" />
           </Form.Item>
           <Form.Item
-            name="lastName"
-            label={PARTNER_LOGIN.lastNameLabel}
-            rules={[{ required: true, whitespace: true, message: PARTNER_LOGIN.lastNameError }]}
+            name="fullName"
+            label={PARTNER_LOGIN.fullNameLabel}
+            rules={[{ required: true, whitespace: true, message: PARTNER_LOGIN.fullNameError }]}
           >
-            <Input autoComplete="family-name" />
+            <Input autoComplete="name" />
           </Form.Item>
-          {login.error && <Alert type="error" title={login.error.message} style={{ marginBottom: 16 }} showIcon />}
+          {login.error && <Alert type="error" title={loginErrorMessage(login.error)} style={{ marginBottom: 16 }} showIcon />}
           <Button type="primary" htmlType="submit" block loading={login.isPending}>
             {PARTNER_LOGIN.submit}
           </Button>

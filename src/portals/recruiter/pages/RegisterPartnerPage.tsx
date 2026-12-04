@@ -23,7 +23,7 @@ export const RegisterPartnerPage = () => {
         <PartnerDetailsForm
           mode={RegistrationMode.Recruiter}
           submitting={register.isPending}
-          onSubmit={({ source, referrer, ...details }) => register.mutate(details, { onSuccess: setRegistration })}
+          onSubmit={({ referrer, ...details }) => register.mutate(details, { onSuccess: setRegistration })}
         />
       </>
     );

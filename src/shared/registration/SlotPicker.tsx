@@ -6,14 +6,15 @@ import { useEffect } from 'react';
 import { QUERY_KEY } from '@/api/constant';
 import { useInterviewCities } from '@/api/hooks';
 import { listBookableSlotsFor } from '@/api/slots';
-import { DAY_DATE_FORMAT } from '@/domain/constant';
 import { PartnerCountry } from '@/domain/interface';
-import { findCity } from '@/domain/slot';
+import { findCity, formatCandidateSlot } from '@/domain/slot';
 import {
+  CENTRE_ADDRESS_TITLE,
   CHOOSE_CITY_MESSAGE,
-  INTERVIEW_CITY_ERROR,
+  CHOOSE_ONE_ERROR,
   INTERVIEW_CITY_HINT,
   INTERVIEW_SLOT_ERROR,
+  NO_INTERVIEW_CITY,
   NO_SLOTS_MESSAGE,
   SLOT_DAY_FORMAT,
 } from './constant';
@@ -23,7 +24,8 @@ export const SlotPicker = ({ country }: SlotPickerProps) => {
   const form = Form.useFormInstance();
   const interviewCity = Form.useWatch('interviewCity', form);
   const slotId = Form.useWatch('slotId', form);
-  const cities = useInterviewCities(country);
+  const isOthers = country === PartnerCountry.Others;
+  const cities = useInterviewCities(isOthers ? undefined : country);
   const slots = useQuery({
     queryKey: QUERY_KEY.bookableSlots(interviewCity ?? ''),
     queryFn: () => listBookableSlotsFor(interviewCity),
@@ -33,22 +35,29 @@ export const SlotPicker = ({ country }: SlotPickerProps) => {
   const selectedCity = findCity(cities.data ?? [], interviewCity);
   const slotDays = [...new Set(slots.data?.map(slot => slot.date) ?? [])];
   const onlyCityKey = cities.data?.length === 1 ? cities.data[0].key : undefined;
-  const listHint = country === PartnerCountry.Others ? INTERVIEW_CITY_HINT.others : INTERVIEW_CITY_HINT.country;
-  const cityHint = onlyCityKey ? INTERVIEW_CITY_HINT.single : listHint;
+  const cityHint = onlyCityKey ? INTERVIEW_CITY_HINT.single : INTERVIEW_CITY_HINT.country;
 
   useEffect(() => {
-    if (!onlyCityKey || interviewCity === onlyCityKey) return;
+    if (isOthers || !onlyCityKey || interviewCity === onlyCityKey) return;
 
     form.setFieldsValue({ interviewCity: onlyCityKey, slotId: undefined });
-  }, [onlyCityKey, interviewCity, form]);
+  }, [isOthers, onlyCityKey, interviewCity, form]);
+
+  if (isOthers) {
+    return (
+      <Form.Item label="Assessment city" extra={NO_INTERVIEW_CITY.hint}>
+        <Select disabled placeholder={NO_INTERVIEW_CITY.placeholder} />
+      </Form.Item>
+    );
+  }
 
   return (
     <>
       <Form.Item
         name="interviewCity"
-        label="Interview city"
+        label="Assessment city"
         extra={country ? cityHint : INTERVIEW_CITY_HINT.noCountry}
-        rules={[{ required: true, message: INTERVIEW_CITY_ERROR }]}
+        rules={[{ required: true, message: CHOOSE_ONE_ERROR }]}
       >
         <Select
           placeholder="Select"
@@ -62,7 +71,7 @@ export const SlotPicker = ({ country }: SlotPickerProps) => {
       {slots.isFetching && <Spin />}
       {slots.data?.length === 0 && <Alert type="info" showIcon title={NO_SLOTS_MESSAGE} style={{ marginBottom: 20 }} />}
       {Boolean(slots.data?.length) && (
-        <Form.Item name="slotId" label="Interview slot" rules={[{ required: true, message: INTERVIEW_SLOT_ERROR }]}>
+        <Form.Item name="slotId" label="Assessment date and time" rules={[{ required: true, message: INTERVIEW_SLOT_ERROR }]}>
           <Radio.Group className="slot-options">
             {slotDays.map(date => (
               <div key={date} className="slot-day">
@@ -83,15 +92,14 @@ export const SlotPicker = ({ country }: SlotPickerProps) => {
       )}
       {selectedSlot && selectedCity && (
         <div className="centre-box">
-          <span className="eyebrow">Interview centre</span>
-          <Typography.Title level={4} style={{ margin: '6px 0' }}>
-            {selectedCity.centre}
+          <Typography.Title level={4} style={{ margin: '0 0 6px' }}>
+            {CENTRE_ADDRESS_TITLE(selectedCity.name)}
           </Typography.Title>
           <Typography.Paragraph style={{ marginBottom: 4 }}>
             <EnvironmentOutlined /> {selectedCity.address}
           </Typography.Paragraph>
           <Typography.Paragraph style={{ marginBottom: 8 }}>
-            {dayjs(selectedSlot.date).format(DAY_DATE_FORMAT)} · {selectedSlot.time} ({selectedSlot.timeZone}) · {selectedSlot.seatsLeft}{' '}
+            {formatCandidateSlot(selectedSlot)} · {selectedSlot.seatsLeft}{' '}
             {selectedSlot.seatsLeft === 1 ? 'seat' : 'seats'} left
           </Typography.Paragraph>
           <Typography.Paragraph type="secondary" className="small" style={{ marginBottom: 0 }}>

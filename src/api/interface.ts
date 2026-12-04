@@ -40,13 +40,12 @@ export interface PartnerDetailsInput {
   cookingFrequency: CookingFrequency;
   deepCleaningExperience: boolean;
   consent: boolean;
-  interviewCity: string;
-  slotId: string;
+  interviewCity?: string;
+  slotId?: string;
 }
 
 export interface RegistrationInput extends PartnerDetailsInput {
-  source: RecruitmentSource;
-  referrer?: string;
+  referrer: string;
 }
 
 export interface RescheduleInput {
@@ -248,7 +247,7 @@ export interface BackendPartner extends Omit<Candidate, 'id'> {
 
 export interface BackendSignUpResult {
   partner: Candidate;
-  slot: InterviewSlot;
+  slot?: InterviewSlot;
 }
 
 export interface BackendPartnerStatus {

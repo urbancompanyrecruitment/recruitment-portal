@@ -14,7 +14,7 @@ export const LoginShell = ({ title, subtitle, hero, children }: LoginShellProps)
         <Typography.Title level={2} style={{ marginBottom: 4 }}>
           {title}
         </Typography.Title>
-        <Typography.Paragraph type="secondary">{subtitle}</Typography.Paragraph>
+        {subtitle && <Typography.Paragraph type="secondary">{subtitle}</Typography.Paragraph>}
         {children}
       </section>
     </div>

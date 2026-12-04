@@ -18,3 +18,8 @@ export const formatSlotDay = (slot: InterviewSlot): string => dayjs(slot.date).f
 export const formatSlotTime = (slot: InterviewSlot): string => `${slot.time} · ${slot.timeZone}`;
 
 export const formatSlot = (slot: InterviewSlot): string => `${formatSlotDay(slot)} · ${formatSlotTime(slot)}`;
+
+/** "Asia/Singapore" → "Singapore time": candidates read the centre's local time by city name. */
+export const formatTimeZone = (timeZone: string): string => `${timeZone.split('/').pop()?.replaceAll('_', ' ')} time`;
+
+export const formatCandidateSlot = (slot: InterviewSlot): string => `${formatSlotDay(slot)} · ${slot.time} (${formatTimeZone(slot.timeZone)})`;

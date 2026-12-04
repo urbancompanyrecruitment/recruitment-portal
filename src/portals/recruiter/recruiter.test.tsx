@@ -556,20 +556,20 @@ describe('Recruiter portal', () => {
     expect(await screen.findByRole('heading', { name: REGISTER_PARTNER.title })).toBeInTheDocument();
     expect(screen.getByText(REGISTER_PARTNER.note)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Register a candidate' })).toHaveAttribute('href', RECRUITER_PATH.registerPartner);
-    expect(screen.queryByLabelText('Where did you hear about us?')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('How did you hear about this job?')).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText('First name'), 'Test');
     await userEvent.type(screen.getByLabelText('Last name'), 'Partner');
-    await userEvent.type(screen.getByLabelText('Primary mobile number'), '+65 9876 5432');
-    await chooseOption('Current country', 'Singapore');
-    await userEvent.type(screen.getByLabelText('Current city'), 'Singapore');
+    await userEvent.type(screen.getByLabelText('Mobile number'), '+65 9876 5432');
+    await chooseOption('Country you live in now', 'Singapore');
+    await userEvent.type(screen.getByLabelText('City you live in now'), 'Singapore');
     await searchOption('Nationality', 'Myanmar');
     await userEvent.type(screen.getByLabelText('Age'), '29');
     fireEvent.click(screen.getAllByRole('radio', { name: 'Yes' })[0]);
     fireEvent.click(screen.getAllByRole('radio', { name: 'No' })[1]);
-    await chooseOption(RECRUITER_COPY.cookingLabel, 'Daily');
-    await chooseOption('Interview city', 'Tampines, Singapore');
+    await chooseOption(RECRUITER_COPY.cookingLabel, 'Every day');
+    await chooseOption('Assessment city', 'Tampines, Singapore');
     await chooseFirstSlot();
     await userEvent.click(screen.getByRole('checkbox', { name: /The candidate consents/ }));
     await userEvent.click(screen.getByRole('button', { name: RECRUITER_COPY.submit }));

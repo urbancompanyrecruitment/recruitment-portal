@@ -40,7 +40,7 @@ export interface NoticeProps {
 
 export interface LoginShellProps {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   hero?: ReactNode;
   children: ReactNode;
 }

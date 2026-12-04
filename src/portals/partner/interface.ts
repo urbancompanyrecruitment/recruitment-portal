@@ -3,7 +3,7 @@ import { PartnerPlacement } from '@/api/interface';
 
 export interface PartnerLoginFormValues {
   primaryPhone: string;
-  lastName: string;
+  fullName: string;
 }
 
 export interface RescheduleFormValues {

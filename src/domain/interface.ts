@@ -204,7 +204,7 @@ export interface Candidate {
   comfortableWithDogs: boolean;
   deepCleaningExperience: boolean;
   cookingFrequency: CookingFrequency;
-  interviewCity: string;
+  interviewCity?: string;
   slotId?: string;
   state: PartnerState;
   stage: PartnerStage;

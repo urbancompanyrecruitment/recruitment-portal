@@ -99,18 +99,12 @@ export const RECRUITMENT_SOURCE_OPTIONS: LabelledOption<RecruitmentSource>[] = O
   label: SOURCE_LABEL[value],
 }));
 
-export const SOURCES_REQUIRING_REFERRER: RecruitmentSource[] = [
-  RecruitmentSource.Recruiter,
-  RecruitmentSource.Referral,
-  RecruitmentSource.Aggregator,
-];
-
 export const COOKING_FREQUENCY_LABEL: Record<CookingFrequency, string> = {
   [CookingFrequency.Never]: 'Never',
-  [CookingFrequency.Occasionally]: 'Occasionally',
-  [CookingFrequency.Frequently]: 'Frequently',
-  [CookingFrequency.VeryFrequently]: 'Very frequently',
-  [CookingFrequency.Daily]: 'Daily',
+  [CookingFrequency.Occasionally]: 'Sometimes',
+  [CookingFrequency.Frequently]: 'Often',
+  [CookingFrequency.VeryFrequently]: 'Very often',
+  [CookingFrequency.Daily]: 'Every day',
 };
 
 export const COOKING_FREQUENCY_OPTIONS: LabelledOption<CookingFrequency>[] = Object.values(CookingFrequency).map(value => ({

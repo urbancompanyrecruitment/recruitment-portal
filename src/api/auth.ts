@@ -32,8 +32,8 @@ const adminSession = (admin: AdminAccount): SessionUser => ({
 export const signInAdmin = async (email: string, password: string): Promise<SessionUser> =>
   adminSession(await request<AdminAccount>(API_PATH.login(UserRole.Admin), { method: 'POST', body: { email, password } }));
 
-export const signInPartner = async (primaryPhone: string, lastName: string): Promise<SessionUser> =>
-  partnerSession(await request<Candidate>(API_PATH.login(UserRole.Partner), { method: 'POST', body: { primaryPhone, lastName } }));
+export const signInPartner = async (primaryPhone: string, fullName: string): Promise<SessionUser> =>
+  partnerSession(await request<Candidate>(API_PATH.login(UserRole.Partner), { method: 'POST', body: { primaryPhone, fullName } }));
 
 export const signInRecruiter = async (email: string, password: string): Promise<SessionUser> =>
   recruiterSession(await request<Recruiter>(API_PATH.login(UserRole.Recruiter), { method: 'POST', body: { email, password } }));

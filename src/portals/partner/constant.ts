@@ -11,23 +11,23 @@ export const PARTNER_ROUTE = {
 };
 
 export const PARTNER_HEADER = {
-  tagline: 'Candidate registration',
-  checkStatus: 'Check my status',
-  myStatus: 'My status',
+  tagline: 'Job application',
+  checkStatus: 'Check my application',
+  myStatus: 'My application',
   signOut: 'Sign out',
 };
 
 export const PARTNER_HOME = {
-  title: 'Find cleaning work in Singapore',
-  subtitle: 'Register once, choose your interview slot and follow your progress until you join.',
+  title: 'Find a cleaning job in Singapore',
+  subtitle: 'Apply once and choose your assessment time. Check your application at any time.',
   register: {
-    title: 'New registration',
-    description: 'Share your details and choose an interview city and slot. It takes about five minutes.',
-    action: 'Register now →',
+    title: 'New application?',
+    description: 'Fill in your details and choose your assessment time.',
+    action: 'Apply now →',
   },
   login: {
-    title: 'Already registered?',
-    description: 'Sign in with your primary mobile number and last name to see your interview details and status.',
+    title: 'Already applied?',
+    description: 'Sign in with your mobile number and full name to check your application.',
     action: 'Sign in',
   },
 };
@@ -38,50 +38,55 @@ export const PARTNER_HOME_OPTIONS: PortalOption[] = [
 ];
 
 export const REGISTRATION = {
-  title: 'Register as a candidate',
-  subtitle: 'Complete your details and choose your interview city and slot.',
+  title: 'Apply for a job',
+  subtitle: 'Fill in your details and choose your assessment time.',
   successMessage: 'Registration saved.',
 };
 
+export const INVALID_CREDENTIALS_CODE = 'INVALID_CREDENTIALS';
+
 export const PARTNER_LOGIN = {
-  title: 'Check your registration status',
-  subtitle: 'Sign in with your primary mobile number and the last name you registered with.',
-  phoneLabel: 'Primary mobile number',
-  lastNameLabel: 'Last name',
-  lastNameError: 'Enter your last name',
+  title: 'Check your application',
+  subtitle: 'Sign in with your mobile number and the full name you used when you applied.',
+  phoneLabel: 'Mobile number',
+  phoneError: 'Start with + and your country code, e.g. +65 9123 4567',
+  fullNameLabel: 'Full name',
+  fullNameError: 'Enter your full name',
+  wrongDetails: 'Wrong mobile number or full name. Please try again.',
   submit: 'Sign in →',
-  registerPrompt: 'Not registered yet?',
-  registerLink: 'Register as a candidate',
+  registerPrompt: 'Not applied yet?',
+  registerLink: 'Apply for a job',
 };
 
 export const PARTNER_STATUS = {
-  title: 'Your registration',
-  subtitle: 'The business team will contact you on your primary mobile number at each step.',
+  title: 'Your application',
+  subtitle: 'We will contact you on your mobile number at each step.',
   stages: [
-    { title: 'Registered', content: 'Your details and interview slot are saved.' },
-    { title: 'Verified', content: 'You passed the assessment.' },
-    { title: 'Placed', content: 'A recruiter has confirmed your placement.' },
+    { title: 'Applied', content: 'We have your details and assessment time.' },
+    { title: 'Passed', content: 'You passed the assessment.' },
+    { title: 'Agent found', content: 'An agent will contact you' },
     { title: 'Joined', content: 'You have started with your employer.' },
   ],
   failedStage: { title: 'Not verified', content: 'You did not pass the assessment.' },
   failedNotice: 'You did not pass the verification, so this application is closed. There are no further steps.',
   hubLabel: 'Hub',
-  singaporeMissing: 'Not shared yet. The business team can add it when you have one.',
-  noSlot: 'No interview slot was selected. The team will share available dates.',
+  phoneLabel: 'Mobile number',
+  noSlotLabel: 'Assessment',
+  noSlot: 'We will contact you about the next steps.',
 };
 
 export const PARTNER_RESCHEDULE = {
-  action: 'Reschedule interview',
-  note: 'Cannot make it, or missed your slot? You can pick a new interview slot until your verification result is in.',
-  title: 'Choose a new interview slot',
-  submit: 'Confirm new slot',
-  success: 'Your interview slot has been changed.',
+  action: 'Change assessment time',
+  note: 'Cannot make it or missed your assessment? You can choose a new date and time.',
+  title: 'Choose a new assessment time',
+  submit: 'Confirm new time',
+  success: 'Your assessment time has been changed.',
 };
 
 export const PARTNER_NOTIFICATIONS = {
   label: 'Notifications',
   title: 'Notifications',
-  empty: 'No notifications yet. We will tell you here when you are verified, when a recruiter confirms your placement and when your orientation date changes.',
+  empty: 'No notifications yet.',
 };
 
 export const NOTIFICATION_REFETCH_MS = 60_000;
@@ -123,11 +128,13 @@ export const PARTNER_PLACEMENT = {
 };
 
 export const THANK_YOU = {
-  title: 'Thank you — your registration is complete',
-  subtitle: 'The business team will contact you on your primary mobile number with the next steps. Sign in any time with your primary mobile number and last name to check your status.',
-  checkStatus: 'Check my status',
-  noSlot: 'No interview slot was selected. The team will share available dates when they contact you.',
-  registerAnother: 'Register another candidate',
+  title: 'Thank you – your application is complete',
+  subtitle: 'We will contact you on your mobile number.',
+  checkStatus: 'Check my application',
+  phoneLabel: 'Mobile number',
+  noSlotLabel: 'Assessment',
+  noSlot: 'We will contact you about the next steps.',
+  registerAnother: 'Apply for another person',
 };
 
 export const STAGE_ORDER: PartnerStage[] = [PartnerStage.Registered, PartnerStage.Verified, PartnerStage.Placed, PartnerStage.Joined];

@@ -111,7 +111,7 @@ export const API_ERROR = {
   startDateRequestChanged: 'The candidate changed or withdrew the date request. Reload the page to see the latest request.',
   candidateJoined: 'This candidate has already joined. Contact the business team to change their details.',
   duplicateEmail: 'This email is already registered.',
-  invalidCredentials: 'Check your sign-in details and try again.',
+  invalidCredentials: 'Wrong email or password. Please try again.',
   recruiterSuspended: 'This recruiter account is suspended. Contact the team that manages this portal.',
   recruiterRejected: 'This account request was not approved. Contact the team that manages this portal.',
   recruiterPending: 'Your account is waiting for approval.',

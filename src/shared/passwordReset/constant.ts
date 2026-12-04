@@ -3,7 +3,7 @@ export const RESET_TOKEN_PARAM = 'token';
 export const FORGOT_PASSWORD = {
   link: 'Forgot password?',
   title: 'Forgot your password?',
-  subtitle: 'Enter the email you sign in with. We will email you a link to choose a new password.',
+  subtitle: 'Enter the email you sign in with. We will email you a link to set a new password.',
   emailError: 'Enter your email',
   submit: 'Email me a reset link',
   sentTitle: 'Check your email',

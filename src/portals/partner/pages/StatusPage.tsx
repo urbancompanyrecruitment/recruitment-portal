@@ -1,14 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Card, Descriptions, Flex, Spin, Steps, Typography } from 'antd';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import { getPartnerPlacement, getPartnerStatus } from '@/api/candidates';
 import { QUERY_KEY } from '@/api/constant';
 import { useInterviewCities } from '@/api/hooks';
-import { DAY_DATE_FORMAT } from '@/domain/constant';
 import { formatDate } from '@/domain/format';
 import { PartnerStage, UserRole } from '@/domain/interface';
-import { findCity } from '@/domain/slot';
+import { findCity, formatCandidateSlot } from '@/domain/slot';
 import { useSessionUser } from '@/shared/auth/session';
 import { PageHeader } from '@/shared/components/ui';
 import { RescheduleModal } from '../components/RescheduleModal';
@@ -55,12 +53,7 @@ export const StatusPage = () => {
           size="small"
           items={[
             { key: 'name', label: 'Name', children: candidate.name },
-            { key: 'primary', label: 'Primary mobile', children: candidate.primaryPhone },
-            {
-              key: 'singapore',
-              label: 'Singapore mobile',
-              children: candidate.singaporePhone ?? <span className="muted">{PARTNER_STATUS.singaporeMissing}</span>,
-            },
+            { key: 'primary', label: PARTNER_STATUS.phoneLabel, children: candidate.primaryPhone },
             ...(candidate.hubName ? [{ key: 'hub', label: PARTNER_STATUS.hubLabel, children: candidate.hubName }] : []),
             ...(placementData
               ? [
@@ -89,14 +82,14 @@ export const StatusPage = () => {
             ...(slot && city
               ? [
                   { key: 'centre', label: 'Interview centre', children: `${city.centre}, ${city.name}` },
-                  { key: 'when', label: 'Day & time', children: `${dayjs(slot.date).format(DAY_DATE_FORMAT)} · ${slot.time} (${slot.timeZone})` },
+                  { key: 'when', label: 'Day & time', children: formatCandidateSlot(slot) },
                   { key: 'address', label: 'Address', children: city.address },
                   { key: 'instructions', label: 'Instructions', children: city.instructions },
                 ]
-              : [{ key: 'no-slot', label: 'Interview', children: PARTNER_STATUS.noSlot }]),
+              : [{ key: 'no-slot', label: PARTNER_STATUS.noSlotLabel, children: PARTNER_STATUS.noSlot }]),
           ]}
         />
-        {stage === PartnerStage.Registered && (
+        {stage === PartnerStage.Registered && candidate.interviewCity && (
           <Flex justify="space-between" align="center" gap={16} wrap className="partner-reschedule">
             <Typography.Text type="secondary" className="small partner-reschedule-note">
               {PARTNER_RESCHEDULE.note}

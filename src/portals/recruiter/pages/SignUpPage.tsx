@@ -18,7 +18,7 @@ export const SignUpPage = () => {
   });
 
   return (
-    <LoginShell title={RECRUITER_SIGN_UP.title} subtitle={RECRUITER_SIGN_UP.subtitle} hero={<RecruiterHero />}>
+    <LoginShell title={RECRUITER_SIGN_UP.title} hero={<RecruiterHero />}>
       <Card style={{ marginTop: 20 }}>
         <Form layout="vertical" requiredMark={false} onFinish={(values: SignUpFormValues) => signUp.mutate(values)}>
           <Form.Item name="name" label="Your name" rules={[{ required: true, whitespace: true, message: 'Enter your name' }]}>

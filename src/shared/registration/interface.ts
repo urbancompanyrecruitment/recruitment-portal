@@ -1,4 +1,4 @@
-import { CookingFrequency, PartnerCountry, RecruitmentSource } from '@/domain/interface';
+import { CookingFrequency, PartnerCountry } from '@/domain/interface';
 
 export enum RegistrationMode {
   Partner = 'partner',
@@ -10,8 +10,8 @@ export interface RegistrationCopy {
   interviewTitle: string;
   lastNameHint: string;
   primaryPhoneHint: string;
-  singaporePhoneHint: string;
-  copyPrimaryLabel: string;
+  dogsLabel: string;
+  deepCleaningLabel: string;
   cookingLabel: string;
   consent: string;
   termsNote: string;
@@ -28,14 +28,13 @@ export interface PartnerDetailsFormValues {
   city: string;
   nationality: string;
   age: number;
-  source?: RecruitmentSource;
   referrer?: string;
   comfortableWithDogs: boolean;
   cookingFrequency: CookingFrequency;
   deepCleaningExperience: boolean;
   consent: boolean;
-  interviewCity: string;
-  slotId: string;
+  interviewCity?: string;
+  slotId?: string;
 }
 
 export interface PartnerDetailsFormProps {
