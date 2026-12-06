@@ -1,4 +1,4 @@
-import { Candidate, Reservation } from '@/domain/interface';
+import { AssessedCandidate, Candidate, Reservation } from '@/domain/interface';
 import { API_PATH } from './constant';
 import { request, requestText } from './http';
 import {
@@ -21,7 +21,7 @@ import {
 } from './interface';
 import { toReservation } from './reservations';
 
-const toQuery = (filters: CandidateFilters): string => {
+export const toQuery = (filters: object): string => {
   const params = new URLSearchParams(
     Object.entries(filters).filter((entry): entry is [string, string] => Boolean(entry[1])),
   ).toString();
@@ -35,8 +35,8 @@ const toPartnerStatus = (status: BackendPartnerStatus): PartnerStatus => ({
   stage: status.partner.stage,
 });
 
-export const listCandidates = (filters: CandidateFilters = {}): Promise<Candidate[]> =>
-  request<Candidate[]>(`${API_PATH.adminPartners}${toQuery(filters)}`);
+export const listCandidates = (filters: CandidateFilters = {}): Promise<AssessedCandidate[]> =>
+  request<AssessedCandidate[]>(`${API_PATH.adminPartners}${toQuery(filters)}`);
 
 export const exportCandidatesCsv = (filters: CandidateFilters = {}): Promise<string> =>
   requestText(`${API_PATH.adminPartnersExport}${toQuery(filters)}`);

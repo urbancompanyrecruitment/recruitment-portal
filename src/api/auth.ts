@@ -1,4 +1,5 @@
-import { AdminAccount, Candidate, Recruiter, SessionUser, UserRole } from '@/domain/interface';
+import { AREA_LABEL } from '@/domain/constant';
+import { AdminAccount, Candidate, Recruiter, SessionUser, Trainer, UserRole } from '@/domain/interface';
 import { API_PATH, SIGNED_OUT_STATUSES } from './constant';
 import { HttpError, request } from './http';
 import { ChangePasswordInput, RecruiterSignUpInput, ResetPasswordInput } from './interface';
@@ -29,6 +30,18 @@ const adminSession = (admin: AdminAccount): SessionUser => ({
   adminRole: admin.role,
 });
 
+const trainerSession = (trainer: Trainer): SessionUser => ({
+  id: trainer.id,
+  name: trainer.name,
+  role: UserRole.Trainer,
+  subtitle: `${AREA_LABEL[trainer.country]} trainer · ${trainer.email}`,
+  approved: true,
+  trainerCountry: trainer.country,
+});
+
+export const signInTrainer = async (email: string, password: string): Promise<SessionUser> =>
+  trainerSession(await request<Trainer>(API_PATH.login(UserRole.Trainer), { method: 'POST', body: { email, password } }));
+
 export const signInAdmin = async (email: string, password: string): Promise<SessionUser> =>
   adminSession(await request<AdminAccount>(API_PATH.login(UserRole.Admin), { method: 'POST', body: { email, password } }));
 
@@ -46,6 +59,8 @@ export const fetchCurrentUser = async (role: UserRole): Promise<SessionUser | nu
     if (role === UserRole.Partner) return partnerSession(await request<Candidate>(API_PATH.me(role)));
 
     if (role === UserRole.Recruiter) return recruiterSession(await request<Recruiter>(API_PATH.me(role)));
+
+    if (role === UserRole.Trainer) return trainerSession(await request<Trainer>(API_PATH.me(role)));
 
     return adminSession(await request<AdminAccount>(API_PATH.me(role)));
   } catch (error) {

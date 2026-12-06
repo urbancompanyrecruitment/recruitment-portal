@@ -21,6 +21,7 @@ export enum UserRole {
   Partner = 'partner',
   Recruiter = 'recruiter',
   Admin = 'admin',
+  Trainer = 'trainer',
 }
 
 export enum AdminRole {
@@ -215,6 +216,75 @@ export interface Candidate {
   createdAt: string;
 }
 
+export enum TrainerStatus {
+  Active = 'active',
+  Suspended = 'suspended',
+}
+
+export enum AssessmentStage {
+  L1 = 'l1',
+  L2 = 'l2',
+  L3 = 'l3',
+}
+
+export enum AssessmentResult {
+  Passed = 'passed',
+  Failed = 'failed',
+}
+
+export enum CandidateProgress {
+  AwaitingL1 = 'awaiting_l1',
+  AwaitingL2 = 'awaiting_l2',
+  AwaitingL3 = 'awaiting_l3',
+  AwaitingVerification = 'awaiting_verification',
+  Verified = 'verified',
+  Failed = 'failed',
+}
+
+export interface TrainerRef {
+  id: string;
+  name: string;
+}
+
+export interface Assessment {
+  stage: AssessmentStage;
+  result: AssessmentResult;
+  trainer: TrainerRef;
+  comments?: string;
+  assessedAt: string;
+}
+
+export interface CandidateNote {
+  id: number;
+  trainer: TrainerRef;
+  body: string;
+  createdAt: string;
+}
+
+/** A candidate as the admin and trainer lists return it: with the assigned trainer and the L1–L3 results. */
+export interface AssessedCandidate extends Candidate {
+  assignedTrainer?: TrainerRef;
+  verifiedByTrainer?: TrainerRef;
+  verifiedByUpload: boolean;
+  assessments: Assessment[];
+  progress: CandidateProgress;
+}
+
+export interface CandidateProfile extends AssessedCandidate {
+  notes: CandidateNote[];
+}
+
+export interface Trainer {
+  id: string;
+  name: string;
+  email: string;
+  country: PartnerCountry;
+  status: TrainerStatus;
+  active: boolean;
+  lastLoginAt?: string;
+  createdAt: string;
+}
+
 export interface Recruiter {
   id: string;
   name: string;
@@ -287,6 +357,9 @@ export interface ChannelFunnelRow {
   source: RecruitmentSource;
   signups: number;
   withSingaporePhone: number;
+  l1Passed: number;
+  l2Passed: number;
+  l3Passed: number;
   verified: number;
   placed: number;
   conversion: number;
@@ -300,6 +373,7 @@ export interface SessionUser {
   approved: boolean;
   adminRole?: AdminRole;
   recruiterStatus?: RecruiterStatus;
+  trainerCountry?: PartnerCountry;
 }
 
 export interface TagStyle {

@@ -12,6 +12,7 @@ const HomePortal = lazy(() => import('@/portals/home'));
 const PartnerPortal = lazy(() => import('@/portals/partner'));
 const RecruiterPortal = lazy(() => import('@/portals/recruiter'));
 const AdminPortal = lazy(() => import('@/portals/admin'));
+const TrainerPortal = lazy(() => import('@/portals/trainer'));
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: true } } });
 
@@ -26,6 +27,7 @@ export const App = () => (
               <Route path={`${PORTAL_PATH[UserRole.Partner]}/*`} element={<PartnerPortal />} />
               <Route path={`${PORTAL_PATH[UserRole.Recruiter]}/*`} element={<RecruiterPortal />} />
               <Route path={`${PORTAL_PATH[UserRole.Admin]}/*`} element={<AdminPortal />} />
+              <Route path={`${PORTAL_PATH[UserRole.Trainer]}/*`} element={<TrainerPortal />} />
               <Route path={`${LEGACY_PARTNER_PORTAL_PATH}/*`} element={<LegacyPartnerRedirect />} />
               {LEGACY_PARTNER_PATHS.map(path => (
                 <Route key={path} path={path} element={<Navigate to={`${PORTAL_PATH[UserRole.Partner]}${path}`} replace />} />

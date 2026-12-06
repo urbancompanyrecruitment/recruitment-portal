@@ -6,7 +6,9 @@ import {
   AdminRole,
   AdminStatus,
   Aggregator,
+  AssessedCandidate,
   Candidate,
+  CandidateProgress,
   CookingFrequency,
   InactiveReason,
   InterviewCentre,
@@ -213,6 +215,14 @@ export const KHIN: Candidate = {
 };
 
 export const CANDIDATES: Candidate[] = [THANDAR, SITI, ANA, MIRA, LIN, KHIN];
+
+/** The admin list returns each candidate with the trainer-flow fields; these fixtures have no L1–L3 results yet. */
+export const ADMIN_CANDIDATES: AssessedCandidate[] = CANDIDATES.map(candidate => ({
+  ...candidate,
+  verifiedByUpload: candidate.verified,
+  assessments: [],
+  progress: candidate.verified ? CandidateProgress.Verified : CandidateProgress.AwaitingL1,
+}));
 
 export const withoutContactDetails = (candidate: Candidate): Candidate => ({
   ...candidate,

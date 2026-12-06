@@ -1,5 +1,8 @@
 import {
   AdminRole,
+  AssessmentResult,
+  AssessmentStage,
+  CandidateProgress,
   CookingFrequency,
   LabelledOption,
   PartnerCountry,
@@ -8,6 +11,7 @@ import {
   RecruitmentSource,
   SlotRowOutcome,
   TagStyle,
+  TrainerStatus,
   YesNoFilter,
 } from './interface';
 
@@ -167,3 +171,44 @@ export const DATE_TIME_FORMAT = 'D MMM YYYY, HH:mm';
 export const ISO_DATE_FORMAT = 'YYYY-MM-DD';
 
 export const SAVED_SLOT_OUTCOMES: SlotRowOutcome[] = [SlotRowOutcome.Created, SlotRowOutcome.Updated];
+
+export const ASSESSMENT_STAGES: AssessmentStage[] = [AssessmentStage.L1, AssessmentStage.L2, AssessmentStage.L3];
+
+export const STAGE_LABEL: Record<AssessmentStage, string> = {
+  [AssessmentStage.L1]: 'L1 English',
+  [AssessmentStage.L2]: 'L2 Cleaning',
+  [AssessmentStage.L3]: 'L3 MCQ',
+};
+
+export const ASSESSMENT_RESULT_TAG: Record<AssessmentResult, TagStyle> = {
+  [AssessmentResult.Passed]: { label: 'Passed', color: 'success' },
+  [AssessmentResult.Failed]: { label: 'Failed', color: 'error' },
+};
+
+export const PROGRESS_TAG: Record<CandidateProgress, TagStyle> = {
+  [CandidateProgress.AwaitingL1]: { label: 'Awaiting L1' },
+  [CandidateProgress.AwaitingL2]: { label: 'Awaiting L2', color: 'processing' },
+  [CandidateProgress.AwaitingL3]: { label: 'Awaiting L3', color: 'processing' },
+  [CandidateProgress.AwaitingVerification]: { label: 'Ready to confirm', color: 'warning' },
+  [CandidateProgress.Verified]: { label: 'Verified', color: 'success' },
+  [CandidateProgress.Failed]: { label: 'Failed', color: 'error' },
+};
+
+export const PROGRESS_OPTIONS: LabelledOption<CandidateProgress>[] = Object.values(CandidateProgress).map(value => ({
+  value,
+  label: PROGRESS_TAG[value].label,
+}));
+
+/** Trainers and candidates outside Singapore and Myanmar share the "Others" area, which the business team calls Overseas. */
+export const AREA_LABEL: Record<PartnerCountry, string> = {
+  [PartnerCountry.Singapore]: 'Singapore',
+  [PartnerCountry.Myanmar]: 'Myanmar',
+  [PartnerCountry.Others]: 'Overseas',
+};
+
+export const AREA_OPTIONS: LabelledOption<PartnerCountry>[] = Object.values(PartnerCountry).map(value => ({ value, label: AREA_LABEL[value] }));
+
+export const TRAINER_STATUS_TAG: Record<TrainerStatus, TagStyle> = {
+  [TrainerStatus.Active]: { label: 'Active', color: 'success' },
+  [TrainerStatus.Suspended]: { label: 'Suspended', color: 'error' },
+};

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { listCandidates } from './candidates';
 import { QUERY_KEY } from './constant';
-import { listAdmins, listRecruiters } from './people';
+import { listAdmins, listRecruiters, listTrainers } from './people';
 import { listReservations } from './reservations';
 import { listInterviewCentres, listInterviewCities, listUpcomingSlotDays } from './slots';
 
@@ -22,3 +22,5 @@ export const useAdminAccounts = (enabled: boolean) =>
   useQuery({ queryKey: QUERY_KEY.adminAccounts, queryFn: listAdmins, enabled });
 
 export const useReservations = () => useQuery({ queryKey: QUERY_KEY.reservations, queryFn: listReservations });
+
+export const useTrainers = () => useQuery({ queryKey: QUERY_KEY.trainers, queryFn: listTrainers });

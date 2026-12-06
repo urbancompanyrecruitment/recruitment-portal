@@ -4,7 +4,7 @@ import { LockFilters } from './interface';
 
 export const toPercent = (part: number, total: number): number => (total ? Math.round((part / total) * 100) : 0);
 
-export const filterCandidates = (candidates: Candidate[], { cityKey, source, state, hasSingaporePhone }: CandidateFilters): Candidate[] =>
+export const filterCandidates = <T extends Candidate>(candidates: T[], { cityKey, source, state, hasSingaporePhone }: CandidateFilters): T[] =>
   candidates.filter(
     candidate =>
       (!cityKey || candidate.interviewCity === cityKey) &&

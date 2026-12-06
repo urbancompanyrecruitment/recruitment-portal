@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { CandidateFilters, HubUploadRow, SlotUploadRow, VerificationUploadRow } from '@/api/interface';
 import {
   AdminAccount,
+  AssessedCandidate,
   AdminReservation,
   AdminRole,
   AdminStatus,
@@ -12,10 +13,12 @@ import {
   LockState,
   RecruiterStatus,
   RecruiterWithStats,
+  Trainer,
+  TrainerStatus,
 } from '@/domain/interface';
 
 export interface TrackerRow {
-  candidate: Candidate;
+  candidate: AssessedCandidate;
   slot?: InterviewSlot;
   reservation?: AdminReservation;
 }
@@ -118,6 +121,20 @@ export interface TagRecruiterVariables {
 export interface AdminStatusVariables {
   admin: AdminAccount;
   status: AdminStatus;
+}
+
+export interface TrainerStatusVariables {
+  trainer: Trainer;
+  status: TrainerStatus;
+}
+
+export interface AssignTrainerVariables {
+  candidateId: string;
+  trainerId: string | null;
+}
+
+export interface AssignTrainerFormValues {
+  trainerId?: string;
 }
 
 export interface AdminLoginFormValues {

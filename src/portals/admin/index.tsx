@@ -13,6 +13,7 @@ import { PartnersPage } from './pages/PartnersPage';
 import { PlacementsPage } from './pages/PlacementsPage';
 import { RecruitersPage } from './pages/RecruitersPage';
 import { ToolPage } from './pages/ToolPage';
+import { TrainersPage } from './pages/TrainersPage';
 import './admin.css';
 
 const AdminPortal = () => (
@@ -47,6 +48,7 @@ const AdminPortal = () => (
       <Route path={ADMIN_ROUTE.recruiters} element={<RecruitersPage />} />
       <Route path={ADMIN_ROUTE.placements} element={<PlacementsPage />} />
       <Route path={ADMIN_ROUTE.admins} element={<AdminsPage />} />
+      <Route path={ADMIN_ROUTE.trainers} element={<TrainersPage />} />
       {Object.values(AdminTool).map(tool => (
         <Route key={tool} path={ADMIN_TOOL_ROUTE(tool)} element={<ToolPage tool={tool} />} />
       ))}

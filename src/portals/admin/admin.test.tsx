@@ -22,6 +22,7 @@ import {
   ADMIN_PROFILE,
   AGGREGATORS as AGGREGATOR_ROWS,
   ALL_RECRUITERS,
+  ADMIN_CANDIDATES,
   CANDIDATES,
   CITIES,
   INTERVIEW_CENTRES,
@@ -72,7 +73,7 @@ import AdminPortal from './index';
 import { AdminTool } from './interface';
 
 const BASE_STUBS: ApiStub[] = [
-  { path: '/admin/partners', body: CANDIDATES },
+  { path: '/admin/partners', body: ADMIN_CANDIDATES },
   { path: '/partner/interview-cities', body: CITIES },
   { path: '/admin/slot-occupancy', body: [{ date: '2026-11-08', cityKey: 'tampines', slots: 10, booked: 2, capacity: 40 }] },
   { path: '/admin/interview-centres', body: INTERVIEW_CENTRES },
@@ -568,7 +569,7 @@ describe('Admin portal', () => {
   });
 
   it('shows which recruiter registered a partner', async () => {
-    stubApi([...BASE_STUBS.filter(stub => stub.path !== '/admin/partners'), { path: '/admin/partners', body: [...CANDIDATES, REGISTERED_BY_ALEX] }]);
+    stubApi([...BASE_STUBS.filter(stub => stub.path !== '/admin/partners'), { path: '/admin/partners', body: [...ADMIN_CANDIDATES, { ...REGISTERED_BY_ALEX, verifiedByUpload: false, assessments: [], progress: 'awaiting_l1' }] }]);
     renderPortal('/admin/candidates');
 
     const row = (await screen.findByText(REGISTERED_BY_ALEX.name)).closest('tr') as HTMLElement;

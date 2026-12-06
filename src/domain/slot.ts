@@ -23,3 +23,6 @@ export const formatSlot = (slot: InterviewSlot): string => `${formatSlotDay(slot
 export const formatTimeZone = (timeZone: string): string => `${timeZone.split('/').pop()?.replaceAll('_', ' ')} time`;
 
 export const formatCandidateSlot = (slot: InterviewSlot): string => `${formatSlotDay(slot)} · ${slot.time} (${formatTimeZone(slot.timeZone)})`;
+
+/** Today's date at the interview centre (YYYY-MM-DD); the browser's own date can already be tomorrow or still yesterday there. */
+export const todayIn = (timeZone: string): string => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());

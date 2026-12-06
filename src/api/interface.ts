@@ -1,7 +1,10 @@
 import {
   AdminAccount,
   AdminRole,
+  AssessmentResult,
+  AssessmentStage,
   Candidate,
+  CandidateProgress,
   CookingFrequency,
   CandidateUpdateOutcome,
   HubRowOutcome,
@@ -11,6 +14,7 @@ import {
   LockOrigin,
   PartnerCountry,
   PartnerNotification,
+  Trainer,
   PartnerStage,
   PartnerState,
   Recruiter,
@@ -214,6 +218,32 @@ export interface RecruiterSignUpInput extends RecruiterInput {
 export interface CreatedRecruiter {
   recruiter: Recruiter;
   temporaryPassword: string;
+}
+
+export interface TrainerInput {
+  name: string;
+  email: string;
+  country: PartnerCountry;
+}
+
+export interface CreatedTrainer {
+  trainer: Trainer;
+  temporaryPassword: string;
+}
+
+export interface TrainerCandidateFilters {
+  from?: string;
+  to?: string;
+  cityKey?: string;
+  trainerId?: string;
+  progress?: CandidateProgress;
+  q?: string;
+}
+
+export interface AssessmentInput {
+  stage: AssessmentStage;
+  result: AssessmentResult;
+  comments?: string;
 }
 
 export interface AdminInput {

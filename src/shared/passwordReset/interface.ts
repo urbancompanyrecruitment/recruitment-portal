@@ -1,7 +1,7 @@
 import { UserRole } from '@/domain/interface';
 
 export interface PasswordResetPageProps {
-  role: UserRole.Recruiter | UserRole.Admin;
+  role: UserRole.Recruiter | UserRole.Admin | UserRole.Trainer;
 }
 
 export interface ForgotPasswordFormValues {

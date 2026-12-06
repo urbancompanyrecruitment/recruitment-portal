@@ -1,19 +1,23 @@
 import { Button, Card, Flex, Form, Input, Modal, Select, Table, TableColumnsType, Tag, Typography } from 'antd';
 import { useState } from 'react';
+import { assignCandidateTrainer } from '@/api/assessments';
 import { assignCandidateToRecruiter, markCandidateJoined, updateCandidateHub, updateSingaporePhone } from '@/api/candidates';
-import { useCandidates, useInterviewCities, useRecruiters, useReservations } from '@/api/hooks';
+import { useCandidates, useInterviewCities, useRecruiters, useReservations, useTrainers } from '@/api/hooks';
 import { CandidateFilters } from '@/api/interface';
 import { HUB_NAME_MAX_LENGTH, PARTNER_STATE_TAG, SINGAPORE_PHONE_PATTERN, SOURCE_LABEL } from '@/domain/constant';
-import { Candidate, PartnerState } from '@/domain/interface';
+import { AssessedCandidate, Candidate, PartnerState } from '@/domain/interface';
 import { isLockActive } from '@/domain/reservation';
 import { findCity, formatSlotDay, formatSlotTime, parseSlotId } from '@/domain/slot';
+import { AssessmentSummary } from '@/shared/components/AssessmentSummary';
 import { TABLE_PAGINATION, TABLE_SCROLL } from '@/shared/components/constant';
 import { FilterSelect, Notice, PageHeader, SearchBox } from '@/shared/components/ui';
 import { useAppMutation } from '@/shared/hooks/useAppMutation';
 import { matchesSearch } from '@/shared/utils/search';
+import { CandidateResultsDrawer } from '../components/CandidateResultsDrawer';
 import { PartnerFilters } from '../components/PartnerFilters';
 import {
   ADMIN_MESSAGE,
+  ASSIGN_TRAINER,
   CANDIDATE_COLUMN_WIDTH,
   CHANGE_HUB,
   EMPTY_VALUE,
@@ -21,11 +25,14 @@ import {
   NOT_SCHEDULED,
   PARTNERS_PAGE,
   REGISTERED_BY_LABEL,
+  RESULTS_DRAWER,
   SINGAPORE_PHONE_NOTE,
   SINGAPORE_PHONE_RULE_MESSAGE,
   TAG_RECRUITER,
 } from '../constant';
 import {
+  AssignTrainerFormValues,
+  AssignTrainerVariables,
   HubFormValues,
   HubVariables,
   SingaporePhoneFormValues,
@@ -40,6 +47,10 @@ export const PartnersPage = () => {
   const [phoneForm] = Form.useForm<SingaporePhoneFormValues>();
   const [tagForm] = Form.useForm<TagRecruiterFormValues>();
   const [hubForm] = Form.useForm<HubFormValues>();
+  const [trainerForm] = Form.useForm<AssignTrainerFormValues>();
+  const { data: trainers = [] } = useTrainers();
+  const [assigning, setAssigning] = useState<AssessedCandidate>();
+  const [viewingResults, setViewingResults] = useState<AssessedCandidate>();
   const { data: candidates = [], isLoading } = useCandidates();
   const { data: cities = [] } = useInterviewCities();
   const { data: reservations = [], dataUpdatedAt: locksUpdatedAt } = useReservations();
@@ -59,6 +70,11 @@ export const PartnersPage = () => {
     ADMIN_MESSAGE.recruiterTagged,
   );
   const markJoined = useAppMutation(markCandidateJoined, ADMIN_MESSAGE.joinedSaved);
+  const assignTrainer = useAppMutation(
+    ({ candidateId, trainerId }: AssignTrainerVariables) => assignCandidateTrainer(candidateId, trainerId),
+    ADMIN_MESSAGE.trainerAssigned,
+  );
+  const assignableTrainers = trainers.filter(trainer => trainer.active && trainer.country === assigning?.country);
   const saveHub = useAppMutation(
     ({ candidateId, hubName }: HubVariables) => updateCandidateHub(candidateId, hubName),
     ADMIN_MESSAGE.hubSaved,
@@ -164,6 +180,26 @@ export const PartnersPage = () => {
               {TAG_RECRUITER.action}
             </Button>
           )}
+        </Flex>
+      ),
+    },
+    {
+      title: 'Trainer & results',
+      key: 'trainer',
+      render: (_, { candidate }) => (
+        <Flex vertical align="flex-start" gap={6}>
+          <span className={candidate.assignedTrainer ? undefined : 'muted'}>{candidate.assignedTrainer?.name ?? EMPTY_VALUE}</span>
+          <AssessmentSummary candidate={candidate} withProgress={candidate.state === PartnerState.SignedUp} />
+          <Flex gap={4} wrap>
+            {candidate.state === PartnerState.SignedUp && (
+              <Button size="small" aria-label={`${ASSIGN_TRAINER.action}: ${candidate.name}`} onClick={() => setAssigning(candidate)}>
+                {candidate.assignedTrainer ? ASSIGN_TRAINER.change : ASSIGN_TRAINER.action}
+              </Button>
+            )}
+            <Button size="small" type="link" aria-label={`${RESULTS_DRAWER.action}: ${candidate.name}`} onClick={() => setViewingResults(candidate)}>
+              {RESULTS_DRAWER.action}
+            </Button>
+          </Flex>
         </Flex>
       ),
     },
@@ -323,6 +359,55 @@ export const PartnersPage = () => {
           </Form.Item>
         </Form>
       </Modal>
+      <Modal
+        open={Boolean(assigning)}
+        title={assigning && ASSIGN_TRAINER.title(assigning.name)}
+        okText={ASSIGN_TRAINER.submit}
+        confirmLoading={assignTrainer.isPending}
+        destroyOnHidden
+        onOk={() => trainerForm.submit()}
+        onCancel={() => setAssigning(undefined)}
+        footer={(_, { OkBtn, CancelBtn }) => (
+          <>
+            {assigning?.assignedTrainer && (
+              <Button
+                danger
+                loading={assignTrainer.isPending && assignTrainer.variables?.trainerId === null}
+                onClick={() => assignTrainer.mutate({ candidateId: assigning.id, trainerId: null }, { onSuccess: () => setAssigning(undefined) })}
+              >
+                {ASSIGN_TRAINER.unassign}
+              </Button>
+            )}
+            <CancelBtn />
+            <OkBtn />
+          </>
+        )}
+      >
+        <Notice>{assignableTrainers.length ? ASSIGN_TRAINER.note : ASSIGN_TRAINER.noTrainers}</Notice>
+        <Form
+          form={trainerForm}
+          layout="vertical"
+          requiredMark={false}
+          clearOnDestroy
+          initialValues={{ trainerId: assigning?.assignedTrainer?.id }}
+          onFinish={({ trainerId }) => {
+            if (!assigning || !trainerId) return;
+
+            assignTrainer.mutate({ candidateId: assigning.id, trainerId }, { onSuccess: () => setAssigning(undefined) });
+          }}
+        >
+          <Form.Item name="trainerId" label={ASSIGN_TRAINER.trainerLabel} rules={[{ required: true, message: ASSIGN_TRAINER.trainerPlaceholder }]}>
+            <Select
+              showSearch
+              optionFilterProp="label"
+              aria-label={ASSIGN_TRAINER.trainerLabel}
+              placeholder={ASSIGN_TRAINER.trainerPlaceholder}
+              options={assignableTrainers.map(trainer => ({ value: trainer.id, label: `${trainer.name} · ${trainer.email}` }))}
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
+      <CandidateResultsDrawer candidate={viewingResults} onClose={() => setViewingResults(undefined)} />
     </>
   );
 };

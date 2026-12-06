@@ -12,6 +12,7 @@ import {
   RecruiterStatus,
   SlotRowOutcome,
   TagStyle,
+  TrainerStatus,
 } from '@/domain/interface';
 import { SingaporePhoneFilter, SlotImportCounts } from '@/api/interface';
 import { HOME_PATH } from '@/shared/auth/constant';
@@ -30,6 +31,7 @@ export const ADMIN_ROUTE = {
   recruiters: 'recruiters',
   placements: 'placements',
   admins: 'admins',
+  trainers: 'trainers',
 };
 
 export const ADMIN_HOME_PATH = `${ADMIN_BASE_PATH}/${ADMIN_ROUTE.overview}`;
@@ -43,6 +45,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
   { path: ADMIN_PARTNERS_PATH, label: 'Candidates' },
   { path: `${ADMIN_BASE_PATH}/${ADMIN_ROUTE.recruiters}`, label: 'Recruiter access' },
   { path: `${ADMIN_BASE_PATH}/${ADMIN_ROUTE.placements}`, label: 'Locks & placements' },
+  { path: `${ADMIN_BASE_PATH}/${ADMIN_ROUTE.trainers}`, label: 'Trainers' },
 ];
 
 export const ADMIN_ACCOUNTS_NAV_ITEM: NavItem = { path: `${ADMIN_BASE_PATH}/${ADMIN_ROUTE.admins}`, label: 'Admin accounts' };
@@ -76,6 +79,44 @@ export const ADMIN_MESSAGE = {
   aggregatorAdded: 'Aggregator added.',
   aggregatorRemoved: 'Aggregator removed.',
   recruiterTagged: 'Candidate tagged to the recruiter.',
+  trainerCreated: 'Trainer created. Share the temporary password with them.',
+  trainerAccessUpdated: 'Trainer access updated.',
+  trainerAssigned: 'Trainer assignment saved.',
+};
+
+export const TRAINERS_PAGE = {
+  title: 'Trainers',
+  subtitle: 'Trainers assess candidates of their own area (Singapore, Myanmar or Overseas) and record L1–L3 results.',
+  createTitle: 'Create trainer',
+  createNote: 'The trainer signs in at /trainer with this email and the temporary password shown after creation. They see only candidates of the chosen area.',
+  createSubmit: 'Create trainer',
+  areaLabel: 'Area',
+  areaError: 'Choose the trainer’s area',
+  listTitle: 'All trainers',
+  none: 'No trainers yet.',
+};
+
+export const ASSIGN_TRAINER = {
+  action: 'Assign trainer',
+  change: 'Change trainer',
+  title: (name: string) => `Assign a trainer · ${name}`,
+  note: 'Only the assigned trainer records this candidate’s L1–L3 results and confirms verification. Trainers of other areas are not listed.',
+  trainerLabel: 'Trainer',
+  trainerPlaceholder: 'Choose a trainer',
+  noTrainers: 'No active trainer in this area. Create one on the Trainers page.',
+  unassign: 'Remove trainer',
+  submit: 'Save',
+};
+
+export const RESULTS_DRAWER = {
+  action: 'Results & notes',
+  title: (name: string) => `${name} · results and notes`,
+  assessmentsTitle: 'L1–L3 results',
+  notesTitle: 'Trainer notes',
+  notTaken: 'Not taken yet',
+  noNotes: 'No notes yet.',
+  verifiedBy: (name: string, date: string) => `Verified by ${name} on ${date}`,
+  verifiedByUpload: (date: string) => `Verified by admin upload on ${date}`,
 };
 
 export const AGGREGATORS = {
@@ -163,6 +204,11 @@ export const RECRUITER_STATUS_ACTION: Partial<Record<RecruiterStatus, StatusActi
 export const ADMIN_STATUS_ACTION: Record<AdminStatus, StatusAction<AdminStatus>> = {
   [AdminStatus.Active]: { label: 'Suspend', next: AdminStatus.Suspended, danger: true },
   [AdminStatus.Suspended]: { label: 'Reactivate', next: AdminStatus.Active },
+};
+
+export const TRAINER_STATUS_ACTION: Record<TrainerStatus, StatusAction<TrainerStatus>> = {
+  [TrainerStatus.Active]: { label: 'Suspend', next: TrainerStatus.Suspended, danger: true },
+  [TrainerStatus.Suspended]: { label: 'Reactivate', next: TrainerStatus.Active },
 };
 
 export const ADMIN_STATUS_TAG: Record<AdminStatus, TagStyle> = {

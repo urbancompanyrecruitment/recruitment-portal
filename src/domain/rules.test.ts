@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { ANA, CANDIDATES, CITIES, THANDAR } from '@/test/fixtures';
+import { ADMIN_CANDIDATES, CITIES, THANDAR } from '@/test/fixtures';
 import { LOCK_EXPIRED_LABEL, LOCK_NO_EXPIRY_LABEL } from './constant';
 import { formatLocation, getInitials } from './format';
 import { buildChannelFunnel } from './funnel';
@@ -67,12 +67,12 @@ describe('slot helpers', () => {
 
 describe('channel funnel', () => {
   it('builds conversion by channel for the signup cohort', () => {
-    const rows = buildChannelFunnel(CANDIDATES, dayjs(THANDAR.createdAt).subtract(1, 'day').format('YYYY-MM-DD'));
+    const rows = buildChannelFunnel(ADMIN_CANDIDATES, dayjs(THANDAR.createdAt).subtract(1, 'day').format('YYYY-MM-DD'));
     const tiktok = rows.find(row => row.source === RecruitmentSource.TikTok)!;
 
     expect(tiktok.signups).toBeGreaterThanOrEqual(2);
     expect(tiktok.placed).toBe(1);
-    expect(buildChannelFunnel([ANA], '2020-01-01')).toEqual([]);
+    expect(buildChannelFunnel([ADMIN_CANDIDATES[2]], '2020-01-01')).toEqual([]);
   });
 });
 

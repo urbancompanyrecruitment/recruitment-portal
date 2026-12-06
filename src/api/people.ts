@@ -1,7 +1,7 @@
-import { AdminAccount, AdminStatus, Aggregator, Recruiter, RecruiterStatus, RecruiterWithStats } from '@/domain/interface';
+import { AdminAccount, AdminStatus, Aggregator, Recruiter, RecruiterStatus, RecruiterWithStats, Trainer, TrainerStatus } from '@/domain/interface';
 import { API_PATH } from './constant';
 import { request } from './http';
-import { AdminInput, CreatedAdmin, CreatedRecruiter, RecruiterInput, TemporaryPasswordResult } from './interface';
+import { AdminInput, CreatedAdmin, CreatedRecruiter, CreatedTrainer, RecruiterInput, TemporaryPasswordResult, TrainerInput } from './interface';
 
 export const listRecruiters = (): Promise<RecruiterWithStats[]> => request<RecruiterWithStats[]>(API_PATH.adminRecruiters);
 
@@ -30,3 +30,14 @@ export const setAdminStatus = (adminId: string, status: AdminStatus): Promise<Ad
 
 export const resetAdminPassword = (adminId: string): Promise<TemporaryPasswordResult> =>
   request<TemporaryPasswordResult>(API_PATH.resetAdminPassword(adminId), { method: 'POST' });
+
+export const listTrainers = (): Promise<Trainer[]> => request<Trainer[]>(API_PATH.adminTrainers);
+
+export const createTrainer = (input: TrainerInput): Promise<CreatedTrainer> =>
+  request<CreatedTrainer>(API_PATH.adminTrainers, { method: 'POST', body: input });
+
+export const setTrainerStatus = (trainerId: string, status: TrainerStatus): Promise<Trainer> =>
+  request<Trainer>(API_PATH.trainerStatus(trainerId), { method: 'PUT', body: { status } });
+
+export const resetTrainerPassword = (trainerId: string): Promise<TemporaryPasswordResult> =>
+  request<TemporaryPasswordResult>(API_PATH.resetTrainerPassword(trainerId), { method: 'POST' });
