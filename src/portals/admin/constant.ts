@@ -105,6 +105,7 @@ export const ASSIGN_TRAINER = {
   trainerPlaceholder: 'Choose a trainer',
   noTrainers: 'No active trainer in this area. Create one on the Trainers page.',
   unassign: 'Remove trainer',
+  suspended: 'Suspended',
   submit: 'Save',
 };
 
@@ -113,10 +114,6 @@ export const RESULTS_DRAWER = {
   title: (name: string) => `${name} · results and notes`,
   assessmentsTitle: 'L1–L3 results',
   notesTitle: 'Trainer notes',
-  notTaken: 'Not taken yet',
-  noNotes: 'No notes yet.',
-  verifiedBy: (name: string, date: string) => `Verified by ${name} on ${date}`,
-  verifiedByUpload: (date: string) => `Verified by admin upload on ${date}`,
 };
 
 export const AGGREGATORS = {

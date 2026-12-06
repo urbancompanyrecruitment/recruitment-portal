@@ -50,7 +50,7 @@ export const PartnersPage = () => {
   const [trainerForm] = Form.useForm<AssignTrainerFormValues>();
   const { data: trainers = [] } = useTrainers();
   const [assigning, setAssigning] = useState<AssessedCandidate>();
-  const [viewingResults, setViewingResults] = useState<AssessedCandidate>();
+  const [viewingResultsId, setViewingResultsId] = useState<string>();
   const { data: candidates = [], isLoading } = useCandidates();
   const { data: cities = [] } = useInterviewCities();
   const { data: reservations = [], dataUpdatedAt: locksUpdatedAt } = useReservations();
@@ -75,6 +75,7 @@ export const PartnersPage = () => {
     ADMIN_MESSAGE.trainerAssigned,
   );
   const assignableTrainers = trainers.filter(trainer => trainer.active && trainer.country === assigning?.country);
+  const isSuspendedTrainer = (trainerId?: string) => trainers.some(trainer => trainer.id === trainerId && !trainer.active);
   const saveHub = useAppMutation(
     ({ candidateId, hubName }: HubVariables) => updateCandidateHub(candidateId, hubName),
     ADMIN_MESSAGE.hubSaved,
@@ -188,15 +189,22 @@ export const PartnersPage = () => {
       key: 'trainer',
       render: (_, { candidate }) => (
         <Flex vertical align="flex-start" gap={6}>
-          <span className={candidate.assignedTrainer ? undefined : 'muted'}>{candidate.assignedTrainer?.name ?? EMPTY_VALUE}</span>
+          <span className={candidate.assignedTrainer ? undefined : 'muted'}>
+            {candidate.assignedTrainer?.name ?? EMPTY_VALUE}
+            {isSuspendedTrainer(candidate.assignedTrainer?.id) && <Tag style={{ marginLeft: 6 }}>{ASSIGN_TRAINER.suspended}</Tag>}
+          </span>
           <AssessmentSummary candidate={candidate} withProgress={candidate.state === PartnerState.SignedUp} />
           <Flex gap={4} wrap>
             {candidate.state === PartnerState.SignedUp && (
-              <Button size="small" aria-label={`${ASSIGN_TRAINER.action}: ${candidate.name}`} onClick={() => setAssigning(candidate)}>
+              <Button
+                size="small"
+                aria-label={`${candidate.assignedTrainer ? ASSIGN_TRAINER.change : ASSIGN_TRAINER.action}: ${candidate.name}`}
+                onClick={() => setAssigning(candidate)}
+              >
                 {candidate.assignedTrainer ? ASSIGN_TRAINER.change : ASSIGN_TRAINER.action}
               </Button>
             )}
-            <Button size="small" type="link" aria-label={`${RESULTS_DRAWER.action}: ${candidate.name}`} onClick={() => setViewingResults(candidate)}>
+            <Button size="small" type="link" aria-label={`${RESULTS_DRAWER.action}: ${candidate.name}`} onClick={() => setViewingResultsId(candidate.id)}>
               {RESULTS_DRAWER.action}
             </Button>
           </Flex>
@@ -389,7 +397,8 @@ export const PartnersPage = () => {
           layout="vertical"
           requiredMark={false}
           clearOnDestroy
-          initialValues={{ trainerId: assigning?.assignedTrainer?.id }}
+          // A suspended assignee is not among the options, so the picker starts empty for them.
+          initialValues={{ trainerId: assignableTrainers.find(trainer => trainer.id === assigning?.assignedTrainer?.id)?.id }}
           onFinish={({ trainerId }) => {
             if (!assigning || !trainerId) return;
 
@@ -407,7 +416,7 @@ export const PartnersPage = () => {
           </Form.Item>
         </Form>
       </Modal>
-      <CandidateResultsDrawer candidate={viewingResults} onClose={() => setViewingResults(undefined)} />
+      <CandidateResultsDrawer candidate={candidates.find(candidate => candidate.id === viewingResultsId)} onClose={() => setViewingResultsId(undefined)} />
     </>
   );
 };

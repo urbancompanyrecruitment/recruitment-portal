@@ -19,8 +19,8 @@ export const QUERY_KEY = {
   myAggregators: (recruiterId: string) => ['my-aggregators', recruiterId],
   currentUser: (role: UserRole) => ['current-user', role],
   trainers: ['trainers'],
-  trainerCandidates: (filters: object) => ['trainer-candidates', filters],
-  trainerCandidate: (candidateId: string) => ['trainer-candidate', candidateId],
+  trainerCandidates: (trainerId: string, filters: object) => ['trainer-candidates', trainerId, filters],
+  trainerCandidate: (candidateId: string, trainerId: string) => ['trainer-candidate', candidateId, trainerId],
   candidateNotes: (candidateId: string) => ['candidate-notes', candidateId],
 } as const;
 
@@ -134,6 +134,7 @@ export const API_ERROR = {
   recruiterPending: 'Your account is waiting for approval.',
   adminSuspended: 'This admin account is suspended.',
   trainerSuspended: 'This trainer account is suspended. Contact the business team.',
+  trainerNotActive: 'This trainer account is suspended. Choose an active trainer.',
   trainerAreaMismatch: 'Choose a trainer from the candidate’s area.',
   notAssignedTrainer: 'Only the trainer assigned to this candidate can record results.',
   assessmentOutOfOrder: 'Record the previous stage as passed first.',
@@ -177,6 +178,7 @@ export const API_ERROR_BY_CODE: Record<string, string> = {
   RECRUITER_PENDING_APPROVAL: API_ERROR.recruiterPending,
   ADMIN_SUSPENDED: API_ERROR.adminSuspended,
   TRAINER_SUSPENDED: API_ERROR.trainerSuspended,
+  TRAINER_NOT_ACTIVE: API_ERROR.trainerNotActive,
   TRAINER_AREA_MISMATCH: API_ERROR.trainerAreaMismatch,
   NOT_ASSIGNED_TRAINER: API_ERROR.notAssignedTrainer,
   ASSESSMENT_OUT_OF_ORDER: API_ERROR.assessmentOutOfOrder,

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Card, DatePicker, Flex, Switch, Table, TableColumnsType, Tag, Typography } from 'antd';
+import { Alert, Card, DatePicker, Flex, Switch, Table, TableColumnsType, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -25,8 +25,8 @@ export const SchedulePage = () => {
   const [mineOnly, setMineOnly] = useState(false);
   const date = pickedDate ?? todayIn(centres[0]?.timeZone ?? INTERVIEW_TIME_ZONE);
   const filters = { from: date, to: date, trainerId: mineOnly ? trainer.id : undefined };
-  const { data: candidates = [], isLoading } = useQuery({
-    queryKey: QUERY_KEY.trainerCandidates(filters),
+  const { data: candidates = [], isLoading, error } = useQuery({
+    queryKey: QUERY_KEY.trainerCandidates(trainer.id, filters),
     queryFn: () => listTrainerCandidates(filters),
     enabled: !isOverseas,
   });
@@ -87,6 +87,7 @@ export const SchedulePage = () => {
           )
         }
       />
+      {error && <Alert type="error" showIcon title={error.message} style={{ marginBottom: 18 }} />}
       {isOverseas ? (
         <Notice>{SCHEDULE_PAGE.noCentre}</Notice>
       ) : (
@@ -102,7 +103,7 @@ export const SchedulePage = () => {
                 loading={isLoading}
                 pagination={false}
                 scroll={TABLE_SCROLL}
-                locale={{ emptyText: SCHEDULE_PAGE.empty }}
+                locale={{ emptyText: error ? ' ' : SCHEDULE_PAGE.empty }}
               />
             </Card>
           ))}

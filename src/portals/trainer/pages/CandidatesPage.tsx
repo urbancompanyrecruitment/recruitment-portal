@@ -28,7 +28,7 @@ export const CandidatesPage = () => {
   const [search, setSearch] = useState('');
   const query = { ...filters, q: search.trim() || undefined };
   const { data: candidates = [], isLoading } = useQuery({
-    queryKey: QUERY_KEY.trainerCandidates(query),
+    queryKey: QUERY_KEY.trainerCandidates(trainer.id, query),
     queryFn: () => listTrainerCandidates(query),
   });
   const exportCsv = useAppMutation(() => exportTrainerCandidatesCsv(query));

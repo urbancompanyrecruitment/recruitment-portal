@@ -1,15 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Card, Col, Descriptions, Flex, Form, Input, List, Modal, Radio, Row, Spin, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Col, Descriptions, Flex, Form, Input, Modal, Radio, Row, Spin, Tag, Typography } from 'antd';
 import { useParams } from 'react-router-dom';
 import { addCandidateNote, confirmUcVerified, getTrainerCandidate, recordAssessment } from '@/api/assessments';
 import { QUERY_KEY } from '@/api/constant';
 import { useInterviewCities } from '@/api/hooks';
 import { AssessmentInput } from '@/api/interface';
 import { ASSESSMENT_RESULT_TAG, ASSESSMENT_STAGES, COOKING_FREQUENCY_LABEL, PROGRESS_TAG, SOURCE_LABEL, STAGE_LABEL } from '@/domain/constant';
-import { formatDate, formatDateTime, formatLocation } from '@/domain/format';
+import { formatDate, formatLocation } from '@/domain/format';
 import { AssessmentResult, CandidateProfile, CandidateProgress, UserRole } from '@/domain/interface';
 import { findCity, formatCandidateSlot, parseSlotId } from '@/domain/slot';
 import { useSessionUser } from '@/shared/auth/session';
+import { AssessmentStageList, CandidateNoteList } from '@/shared/components/CandidateResults';
 import { PageHeader } from '@/shared/components/ui';
 import { useAppMutation } from '@/shared/hooks/useAppMutation';
 import { NO_SLOT, PROFILE, TRAINER_BASE_PATH, TRAINER_MESSAGE, TRAINER_ROUTE, UNASSIGNED } from '../constant';
@@ -29,7 +30,7 @@ export const CandidateProfilePage = () => {
   const [noteForm] = Form.useForm<NoteFormValues>();
   const { data: cities = [] } = useInterviewCities();
   const { data: candidate, isLoading, error } = useQuery({
-    queryKey: QUERY_KEY.trainerCandidate(candidateId),
+    queryKey: QUERY_KEY.trainerCandidate(candidateId, trainer.id),
     queryFn: () => getTrainerCandidate(candidateId),
   });
   const saveResult = useAppMutation((input: AssessmentInput) => recordAssessment(candidateId, input), TRAINER_MESSAGE.resultSaved);
@@ -38,7 +39,8 @@ export const CandidateProfilePage = () => {
 
   if (isLoading) return <Spin />;
 
-  if (!candidate) return <Alert type="error" showIcon title={error?.message} />;
+  // A failed refetch must not leave an earlier profile (with phones) on screen.
+  if (error || !candidate) return <Alert type="error" showIcon title={error?.message} />;
 
   const isAssignedToMe = candidate.assignedTrainer?.id === trainer.id;
   const nextStage = nextStageOf(candidate);
@@ -89,26 +91,7 @@ export const CandidateProfilePage = () => {
         <Col xs={24} lg={14}>
           <Flex vertical gap={18}>
             <Card title={PROFILE.assessmentsTitle}>
-              <List
-                dataSource={ASSESSMENT_STAGES}
-                renderItem={stage => {
-                  const assessment = candidate.assessments.find(item => item.stage === stage);
-
-                  return (
-                    <List.Item>
-                      <List.Item.Meta
-                        title={STAGE_LABEL[stage]}
-                        description={
-                          assessment
-                            ? `${assessment.trainer.name} · ${formatDateTime(assessment.assessedAt)}${assessment.comments ? ` · ${assessment.comments}` : ''}`
-                            : PROFILE.notTaken
-                        }
-                      />
-                      {assessment && <Tag color={ASSESSMENT_RESULT_TAG[assessment.result].color}>{ASSESSMENT_RESULT_TAG[assessment.result].label}</Tag>}
-                    </List.Item>
-                  );
-                }}
-              />
+              <AssessmentStageList candidate={candidate} />
               {nextStage && !isAssignedToMe && <Alert type="info" showIcon title={PROFILE.notAssignedNote} style={{ marginTop: 12 }} />}
               {nextStage && isAssignedToMe && (
                 <Form form={assessmentForm} layout="vertical" requiredMark={false} onFinish={submitResult} style={{ marginTop: 12 }}>
@@ -144,13 +127,6 @@ export const CandidateProfilePage = () => {
                   }
                 />
               )}
-              {candidate.verifiedAt && (
-                <Typography.Paragraph type="secondary" style={{ margin: '12px 0 0' }}>
-                  {candidate.verifiedByTrainer
-                    ? PROFILE.verifiedBy(candidate.verifiedByTrainer.name, formatDate(candidate.verifiedAt))
-                    : PROFILE.verifiedByUpload(formatDate(candidate.verifiedAt))}
-                </Typography.Paragraph>
-              )}
             </Card>
             <Card title={PROFILE.notesTitle}>
               <Form
@@ -166,16 +142,7 @@ export const CandidateProfilePage = () => {
                   {PROFILE.addNote}
                 </Button>
               </Form>
-              <List
-                style={{ marginTop: 12 }}
-                dataSource={candidate.notes}
-                locale={{ emptyText: PROFILE.noNotes }}
-                renderItem={note => (
-                  <List.Item>
-                    <List.Item.Meta title={`${note.trainer.name} · ${formatDateTime(note.createdAt)}`} description={note.body} />
-                  </List.Item>
-                )}
-              />
+              <CandidateNoteList notes={candidate.notes} />
             </Card>
           </Flex>
         </Col>

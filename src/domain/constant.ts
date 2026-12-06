@@ -194,6 +194,14 @@ export const PROGRESS_TAG: Record<CandidateProgress, TagStyle> = {
   [CandidateProgress.Failed]: { label: 'Failed', color: 'error' },
 };
 
+export const ASSESSMENT_COPY = {
+  notTaken: 'Not taken yet',
+  noNotes: 'No notes yet.',
+  verifiedBy: (name: string, date: string) => `Verified by ${name} on ${date}`,
+  verifiedByUpload: (date: string) => `Verified by admin upload on ${date}`,
+  verifiedOn: (date: string) => `Verified on ${date}`,
+};
+
 export const PROGRESS_OPTIONS: LabelledOption<CandidateProgress>[] = Object.values(CandidateProgress).map(value => ({
   value,
   label: PROGRESS_TAG[value].label,

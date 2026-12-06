@@ -73,15 +73,11 @@ export const PROFILE = {
   failConfirmTitle: 'Mark this stage as failed?',
   failConfirmNote: 'A failed stage ends the application. It cannot be undone.',
   failConfirmOk: 'Mark as failed',
-  notTaken: 'Not taken yet',
   verifyTitle: 'All three stages passed',
   verifyNote: 'Confirm the candidate as verified to move them to the recruiters’ pool.',
   verify: 'Confirm verified',
-  verifiedBy: (name: string, date: string) => `Verified by ${name} on ${date}`,
-  verifiedByUpload: (date: string) => `Verified by admin upload on ${date}`,
   notePlaceholder: 'Add a note for other trainers and the business team',
   addNote: 'Add note',
-  noNotes: 'No notes yet.',
 };
 
 export const TRAINER_MESSAGE = {

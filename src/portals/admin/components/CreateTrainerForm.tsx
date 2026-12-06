@@ -40,7 +40,7 @@ export const CreateTrainerForm = () => {
           </Col>
           <Col xs={24} md={8}>
             <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', message: 'Enter a valid email' }]}>
-              <Input inputMode="email" placeholder="trainer@urbancompany.com" />
+              <Input inputMode="email" placeholder="name@company.com" />
             </Form.Item>
           </Col>
           <Col xs={24} md={8}>
