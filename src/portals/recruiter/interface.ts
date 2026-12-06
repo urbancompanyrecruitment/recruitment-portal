@@ -17,6 +17,7 @@ export enum CandidateTab {
   All = 'all',
   Awaiting = 'awaiting',
   Placed = 'placed',
+  JoiningSoon = 'joining-soon',
 }
 
 export interface ProfileFilters {
@@ -47,6 +48,7 @@ export interface CandidateTabConfig {
   key: CandidateTab;
   label: string;
   status?: ReservationStatus;
+  joiningSoon?: boolean;
 }
 
 export interface PlacementFormValues {

@@ -75,6 +75,9 @@ export const listPartnerNotifications = (): Promise<NotificationList> => request
 export const markPartnerNotificationsRead = (): Promise<void> =>
   request<void>(API_PATH.partnerNotificationsRead, { method: 'POST' });
 
+export const updateCandidateHub = (candidateId: string, hubName: string): Promise<Candidate> =>
+  request<Candidate>(API_PATH.adminHub(candidateId), { method: 'PUT', body: { hubName } });
+
 export const updateSingaporePhone = (candidateId: string, singaporePhone: string): Promise<Candidate> =>
   request<Candidate>(API_PATH.singaporePhone(candidateId), { method: 'PUT', body: { singaporePhone } });
 

@@ -1,9 +1,9 @@
 import { Button, Card, Flex, Form, Input, Modal, Select, Table, TableColumnsType, Tag, Typography } from 'antd';
 import { useState } from 'react';
-import { assignCandidateToRecruiter, markCandidateJoined, updateSingaporePhone } from '@/api/candidates';
+import { assignCandidateToRecruiter, markCandidateJoined, updateCandidateHub, updateSingaporePhone } from '@/api/candidates';
 import { useCandidates, useInterviewCities, useRecruiters, useReservations } from '@/api/hooks';
 import { CandidateFilters } from '@/api/interface';
-import { PARTNER_STATE_TAG, SINGAPORE_PHONE_PATTERN, SOURCE_LABEL } from '@/domain/constant';
+import { HUB_NAME_MAX_LENGTH, PARTNER_STATE_TAG, SINGAPORE_PHONE_PATTERN, SOURCE_LABEL } from '@/domain/constant';
 import { Candidate, PartnerState } from '@/domain/interface';
 import { isLockActive } from '@/domain/reservation';
 import { findCity, formatSlotDay, formatSlotTime, parseSlotId } from '@/domain/slot';
@@ -15,6 +15,7 @@ import { PartnerFilters } from '../components/PartnerFilters';
 import {
   ADMIN_MESSAGE,
   CANDIDATE_COLUMN_WIDTH,
+  CHANGE_HUB,
   EMPTY_VALUE,
   LIST_FILTER,
   NOT_SCHEDULED,
@@ -25,6 +26,8 @@ import {
   TAG_RECRUITER,
 } from '../constant';
 import {
+  HubFormValues,
+  HubVariables,
   SingaporePhoneFormValues,
   SingaporePhoneVariables,
   TagRecruiterFormValues,
@@ -36,6 +39,7 @@ import { filterCandidates, lockRecruiterOptions } from '../utils';
 export const PartnersPage = () => {
   const [phoneForm] = Form.useForm<SingaporePhoneFormValues>();
   const [tagForm] = Form.useForm<TagRecruiterFormValues>();
+  const [hubForm] = Form.useForm<HubFormValues>();
   const { data: candidates = [], isLoading } = useCandidates();
   const { data: cities = [] } = useInterviewCities();
   const { data: reservations = [], dataUpdatedAt: locksUpdatedAt } = useReservations();
@@ -45,6 +49,7 @@ export const PartnersPage = () => {
   const [recruiterId, setRecruiterId] = useState<string>();
   const [editing, setEditing] = useState<Candidate>();
   const [tagging, setTagging] = useState<Candidate>();
+  const [hubEditing, setHubEditing] = useState<Candidate>();
   const savePhone = useAppMutation(
     ({ candidateId, singaporePhone }: SingaporePhoneVariables) => updateSingaporePhone(candidateId, singaporePhone),
     ADMIN_MESSAGE.singaporePhoneSaved,
@@ -54,6 +59,10 @@ export const PartnersPage = () => {
     ADMIN_MESSAGE.recruiterTagged,
   );
   const markJoined = useAppMutation(markCandidateJoined, ADMIN_MESSAGE.joinedSaved);
+  const saveHub = useAppMutation(
+    ({ candidateId, hubName }: HubVariables) => updateCandidateHub(candidateId, hubName),
+    ADMIN_MESSAGE.hubSaved,
+  );
 
   const rows: TrackerRow[] = filterCandidates(candidates, filters)
     .map(candidate => {
@@ -161,7 +170,16 @@ export const PartnersPage = () => {
     {
       title: 'Hub',
       key: 'hub',
-      render: (_, { candidate }) => <span className={candidate.hubName ? undefined : 'muted'}>{candidate.hubName ?? EMPTY_VALUE}</span>,
+      render: (_, { candidate }) => (
+        <Flex vertical align="flex-start" gap={4}>
+          <span className={candidate.hubName ? undefined : 'muted'}>{candidate.hubName ?? EMPTY_VALUE}</span>
+          {candidate.state !== PartnerState.VerificationFailed && (
+            <Button size="small" type="link" aria-label={`${CHANGE_HUB.change}: ${candidate.name}`} onClick={() => setHubEditing(candidate)}>
+              {candidate.hubName ? CHANGE_HUB.change : CHANGE_HUB.set}
+            </Button>
+          )}
+        </Flex>
+      ),
     },
     {
       title: 'Recruiter',
@@ -272,6 +290,36 @@ export const PartnersPage = () => {
                 .filter(recruiter => recruiter.active)
                 .map(recruiter => ({ value: recruiter.id, label: `${recruiter.name} · ${recruiter.company}` }))}
             />
+          </Form.Item>
+        </Form>
+      </Modal>
+      <Modal
+        open={Boolean(hubEditing)}
+        title={hubEditing && CHANGE_HUB.title(hubEditing.name)}
+        okText={CHANGE_HUB.submit}
+        confirmLoading={saveHub.isPending}
+        destroyOnHidden
+        onOk={() => hubForm.submit()}
+        onCancel={() => setHubEditing(undefined)}
+      >
+        <Notice>{CHANGE_HUB.note}</Notice>
+        <Form
+          form={hubForm}
+          layout="vertical"
+          requiredMark={false}
+          clearOnDestroy
+          initialValues={{ hubName: hubEditing?.hubName }}
+          onFinish={({ hubName }) => {
+            if (!hubEditing) return;
+
+            saveHub.mutate(
+              { candidateId: hubEditing.id, hubName: hubName.trim() },
+              { onSuccess: () => setHubEditing(undefined) },
+            );
+          }}
+        >
+          <Form.Item name="hubName" label={CHANGE_HUB.hubLabel} rules={[{ required: true, whitespace: true, message: CHANGE_HUB.hubError }]}>
+            <Input maxLength={HUB_NAME_MAX_LENGTH} />
           </Form.Item>
         </Form>
       </Modal>

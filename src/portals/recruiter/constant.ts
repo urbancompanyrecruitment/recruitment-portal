@@ -1,4 +1,4 @@
-import { LOCK_DAYS } from '@/domain/constant';
+import { HUB_NOTICE_DAYS, LOCK_DAYS } from '@/domain/constant';
 import { CandidateUpdateOutcome, RecruiterStatus, ReservationStatus } from '@/domain/interface';
 import { CsvFileGuide, NavItem, PortalOption } from '@/shared/components/interface';
 import {
@@ -138,6 +138,7 @@ export const CANDIDATE_TABS: CandidateTabConfig[] = [
   { key: CandidateTab.All, label: 'All candidates' },
   { key: CandidateTab.Awaiting, label: 'Awaiting placement', status: ReservationStatus.AwaitingPlacement },
   { key: CandidateTab.Placed, label: 'Placed', status: ReservationStatus.Placed },
+  { key: CandidateTab.JoiningSoon, label: `Joining within ${HUB_NOTICE_DAYS / 7} weeks`, joiningSoon: true },
 ];
 
 export const RECRUITER_MESSAGE = {
@@ -153,7 +154,7 @@ export const ORIENTATION = {
   dateRequired: 'Select the orientation date',
   dateExtra: 'Confirm this date with the candidate before saving.',
   hubLabel: 'Hub',
-  noHub: 'Not set',
+  noHub: 'Allocation pending',
   hubPlaceholder: 'Hub name',
   hubRequired: 'Enter the hub name',
   change: 'Change',
@@ -253,6 +254,7 @@ export const REGISTER_PARTNER = {
 };
 
 export const MY_CANDIDATES = {
+  joiningSoonNote: `Placed candidates starting in the next ${HUB_NOTICE_DAYS} days. Share the hub with them before they join.`,
   searchPlaceholder: 'Search by name, nationality, location, aggregator or hub',
   updatesLink: 'Update dates & hubs by CSV',
   searchLabel: 'Search my candidates',

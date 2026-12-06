@@ -6,7 +6,7 @@ import { ReservedCandidate } from '@/api/interface';
 import { PARTNER_STATE_OPTIONS, PARTNER_STATE_TAG } from '@/domain/constant';
 import { formatDate, formatLocation } from '@/domain/format';
 import { Candidate, PartnerState, ReservationStatus, UserRole } from '@/domain/interface';
-import { formatLockStatus, getReservationStatus } from '@/domain/reservation';
+import { formatLockStatus, getReservationStatus, isJoiningSoon } from '@/domain/reservation';
 import { findCity, formatSlot, parseSlotId } from '@/domain/slot';
 import { useSessionUser } from '@/shared/auth/session';
 import { TABLE_PAGINATION, TABLE_SCROLL } from '@/shared/components/constant';
@@ -33,7 +33,10 @@ export const MyCandidatesPage = () => {
   const rowsByTab = Object.fromEntries(
     CANDIDATE_TABS.map(tab => [
       tab.key,
-      matching.filter(({ reservation }) => !tab.status || getReservationStatus(reservation) === tab.status),
+      matching.filter(
+        ({ candidate, reservation }) =>
+          (!tab.status || getReservationStatus(reservation) === tab.status) && (!tab.joiningSoon || isJoiningSoon(reservation, candidate)),
+      ),
     ]),
   ) as Record<CandidateTab, ReservedCandidate[]>;
   const registeredRows = (registered.data ?? [])
@@ -57,6 +60,11 @@ export const MyCandidatesPage = () => {
         }))}
       />
       <Card styles={{ body: { padding: 0 } }}>
+        {activeTab === CandidateTab.JoiningSoon && (
+          <Typography.Paragraph type="secondary" className="small recruiter-card-note">
+            {MY_CANDIDATES.joiningSoonNote}
+          </Typography.Paragraph>
+        )}
         <Table<ReservedCandidate>
           rowKey={row => row.reservation.id}
           loading={isLoading}
@@ -106,7 +114,8 @@ export const MyCandidatesPage = () => {
             {
               key: 'hub',
               title: ORIENTATION.hubLabel,
-              render: (_, { candidate }) => candidate.hubName ?? <Typography.Text type="secondary">{ORIENTATION.noHub}</Typography.Text>,
+              render: (_, { candidate }) =>
+                candidate.hubName ?? <Tag>{ORIENTATION.noHub}</Tag>,
             },
             {
               key: 'aggregator',

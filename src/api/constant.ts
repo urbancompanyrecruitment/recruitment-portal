@@ -57,6 +57,7 @@ export const API_PATH = {
   adminPartnersOpsUpload: '/admin/partners/ops-lead-upload.csv',
   singaporePhone: (candidateId: string) => `/admin/partners/${candidateId}/singapore-phone`,
   assignRecruiter: (candidateId: string) => `/admin/partners/${candidateId}/assign-recruiter`,
+  adminHub: (candidateId: string) => `/admin/partners/${candidateId}/hub`,
   markJoined: (candidateId: string) => `/admin/partners/${candidateId}/mark-joined`,
   verificationImports: '/admin/verification-imports',
   hubImports: '/admin/hub-imports',

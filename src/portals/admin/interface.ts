@@ -97,6 +97,15 @@ export interface RemoveAggregatorVariables {
   aggregator: Aggregator;
 }
 
+export interface HubFormValues {
+  hubName: string;
+}
+
+export interface HubVariables {
+  candidateId: string;
+  hubName: string;
+}
+
 export interface TagRecruiterFormValues {
   recruiterId: string;
 }

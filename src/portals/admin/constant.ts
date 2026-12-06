@@ -71,6 +71,7 @@ export const ADMIN_MESSAGE = {
   hubImportCompleted: 'Hub list processed.',
   slotImportCompleted: 'Slot list processed.',
   joinedSaved: 'Candidate marked as joined.',
+  hubSaved: 'Hub saved.',
   passwordReset: 'Password reset. Share the temporary password with them.',
   aggregatorAdded: 'Aggregator added.',
   aggregatorRemoved: 'Aggregator removed.',
@@ -102,6 +103,16 @@ export const TAG_RECRUITER = {
   recruiterPlaceholder: 'Select an approved recruiter',
   recruiterError: 'Choose a recruiter',
   submit: 'Tag candidate',
+};
+
+export const CHANGE_HUB = {
+  set: 'Set hub',
+  change: 'Change hub',
+  title: (name: string) => `Hub · ${name}`,
+  note: 'The recruiter of this candidate sees the hub on the profile and in their joining list.',
+  hubLabel: 'Hub name',
+  hubError: 'Enter the hub name',
+  submit: 'Save hub',
 };
 
 export const REGISTERED_BY_LABEL = 'Registered by';

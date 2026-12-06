@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import dayjs from 'dayjs';
 import { Route, Routes } from 'react-router-dom';
 import { API_ERROR, QUERY_KEY } from '@/api/constant';
 import { LOCK_NO_EXPIRY_LABEL, PARTNER_STATE_TAG, TERMS } from '@/domain/constant';
@@ -16,6 +17,7 @@ import {
   AGGREGATORS,
   ANA,
   CITIES,
+  LIN,
   PENDING_RECRUITER,
   PLACED_LOCK,
   RECRUITERS,
@@ -680,6 +682,36 @@ describe('Recruiter portal', () => {
     const row = (await screen.findByText(ANA.name)).closest('tr') as HTMLElement;
     expect(within(row).getByText(ORIENTATION.changeRequested)).toBeInTheDocument();
     expect(within(row).getByText('Tampines')).toBeInTheDocument();
+  });
+
+  it('lists placed candidates joining within two weeks with their hub, or allocation pending', async () => {
+    const soon = dayjs().add(5, 'day').format('YYYY-MM-DD');
+    stubApi([
+      ...BASE_STUBS.filter(stub => stub.path !== '/recruiter/locks'),
+      {
+        path: '/recruiter/locks',
+        body: [
+          { lock: ACTIVE_LOCK, partner: withoutContactDetails(THANDAR) },
+          {
+            lock: { ...PLACED_LOCK, startDate: soon },
+            partner: { ...withoutContactDetails(ANA), state: PartnerState.Placed, hubName: 'Tampines' },
+          },
+          { lock: { ...PLACED_LOCK, id: 'lock-later', startDate: '2030-01-10' }, partner: { ...withoutContactDetails(LIN), state: PartnerState.Placed } },
+        ],
+      },
+    ]);
+    renderPortal('/recruiter/my-candidates', { recruiter: RECRUITER_A_SESSION });
+
+    const later = (await screen.findByText(LIN.name)).closest('tr') as HTMLElement;
+    expect(within(later).getByText(ORIENTATION.noHub)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Joining within 2 weeks (1)' }));
+
+    expect(screen.getByText(MY_CANDIDATES.joiningSoonNote)).toBeInTheDocument();
+    const row = screen.getByText(ANA.name).closest('tr') as HTMLElement;
+    expect(within(row).getByText('Tampines')).toBeInTheDocument();
+    expect(screen.queryByText(LIN.name)).not.toBeInTheDocument();
+    expect(screen.queryByText(THANDAR.name)).not.toBeInTheDocument();
   });
 
   it('downloads the recruiter candidates file and uploads it back, listing changes and rows not applied', async () => {
